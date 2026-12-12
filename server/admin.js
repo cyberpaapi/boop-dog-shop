@@ -6,14 +6,14 @@ if (!/^[a-z0-9_-]{2,32}$/.test(name))
     "Use 2 to 32 lowercase letters, numbers, underscores or hyphens.",
   );
 if (process.argv[3] === "--remove") {
-  atomic(() => {
-    run("DELETE FROM sessions WHERE name=?", name);
-    run("DELETE FROM admins WHERE name=?", name);
+  await atomic(async () => {
+    await run("DELETE FROM sessions WHERE name=?", name);
+    await run("DELETE FROM admins WHERE name=?", name);
   });
   console.log("Removed", name);
 } else {
   const password = randomBytes(21).toString("base64url");
-  setAdmin(name, password);
+  await setAdmin(name, password);
   console.log(
     "Admin login for",
     name,

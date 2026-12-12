@@ -141,7 +141,7 @@ function RecordEditor({ item, dogs, close, refresh }) {
                 <img className="thumb" src={image} alt="Profile preview" />
               )}
               <label>
-                Public photo (JPEG, PNG or WebP up to 6 MB)
+                Public photo (JPEG, PNG or WebP up to 4 MB)
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"

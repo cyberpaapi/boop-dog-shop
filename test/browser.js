@@ -15,7 +15,7 @@ probe.close();
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "boop-browser-"));
 const { setAdmin, db } = await import("../server/db.js");
 const password = randomUUID();
-setAdmin("qa", password);
+await setAdmin("qa", password);
 db.close();
 const server = spawn(process.execPath, ["server/index.js"], {
   env: { ...process.env, HOST: "127.0.0.1", PORT: port },

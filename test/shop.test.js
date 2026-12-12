@@ -30,7 +30,7 @@ async function call(path, body, cookie = "", status = 200) {
   return data;
 }
 const user = { name: "tester", password: randomUUID() };
-setAdmin(user.name, user.password);
+await setAdmin(user.name, user.password);
 const cookie = await call("login", user);
 const customer = {
   name: "Test",

@@ -4,10 +4,17 @@ import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { promisify } from "node:util";
 import { scrypt, timingSafeEqual, randomBytes, randomUUID } from "node:crypto";
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
 import sharp from "sharp";
-import { one, all, run, token, digest, atomic, uploads } from "./db.js";
+import {
+  one,
+  all,
+  run,
+  token,
+  digest,
+  atomic,
+  hasPhoto,
+  savePhoto,
+} from "./db.js";
 const derive = promisify(scrypt);
 export const api = express.Router();
 const limit = (n) =>
@@ -72,26 +79,26 @@ const states = {
   Delivered: [],
   Cancelled: [],
 };
-function statusChange(row, status, tracking = "") {
+async function statusChange(row, status, tracking = "") {
   if (!states[row.status]?.includes(status))
     fail("This order has already changed. Refresh and check its status.", 409);
   if (status === "Cancelled")
     for (const line of JSON.parse(row.items))
-      run(
+      await run(
         "UPDATE products SET stock=stock+?,version=version+1 WHERE id=?",
         line.quantity,
         line.id,
       );
-  run(
+  await run(
     "UPDATE orders SET status=?,tracking=? WHERE id=?",
     status,
     tracking || row.tracking,
     row.id,
   );
-  return pack(one("SELECT * FROM orders WHERE id=?", row.id));
+  return pack(await one("SELECT * FROM orders WHERE id=?", row.id));
 }
 api.use(
-  (req, res, next) => {
+  async (req, res, next) => {
     res.set("Cache-Control", "no-store");
     if (req.method !== "GET" && req.get("X-Boop") !== "1")
       return fail("Invalid request", 403);
@@ -99,40 +106,45 @@ api.use(
   },
   express.json({ limit: "64kb" }),
 );
-api.get("/products", (_, res) =>
-  res.json(all("SELECT * FROM products WHERE active=1 ORDER BY rowid")),
+api.get("/products", async (_, res) =>
+  res.json(await all("SELECT * FROM products WHERE active=1 ORDER BY rowid")),
 );
-api.post("/orders", limit(40), (req, res) => {
+api.post("/orders", limit(40), async (req, res) => {
   const { request, customer, items } = order.parse(req.body);
   const fingerprint = digest(JSON.stringify({ customer, items }));
-  const result = atomic(() => {
-    const existing = one("SELECT * FROM orders WHERE request=?", request);
+  const result = await atomic(async () => {
+    const existing = await one("SELECT * FROM orders WHERE request=?", request);
     if (existing) {
       if (existing.fingerprint !== fingerprint)
         fail("This checkout was already used.", 409);
       return pack(existing);
     }
-    const lines = items.map(({ id, quantity, price }) => {
-      const item = one("SELECT * FROM products WHERE id=? AND active=1", id);
+    const lines = [];
+    for (const { id, quantity, price } of items) {
+      const item = await one(
+        "SELECT * FROM products WHERE id=? AND active=1" +
+          (process.env.VERCEL ? " FOR UPDATE" : ""),
+        id,
+      );
       if (!item || item.stock < quantity || item.price !== price)
         fail("Price or availability changed. Check your bag again.", 409);
-      run(
+      await run(
         "UPDATE products SET stock=stock-?,version=version+1 WHERE id=?",
         quantity,
         id,
       );
-      return {
+      lines.push({
         id,
         name: item.name,
         price: item.price,
         quantity,
         image: item.image,
-      };
-    });
+      });
+    }
     const subtotal = lines.reduce((s, l) => s + l.price * l.quantity, 0);
     const shipping = subtotal >= 1499 ? 0 : 99;
     const id = "BP-" + randomBytes(6).toString("hex").toUpperCase();
-    run(
+    await run(
       "INSERT INTO orders(id,request,fingerprint,customer,email,items,total,shipping,created) VALUES(?,?,?,?,?,?,?,?,?)",
       id,
       request,
@@ -144,21 +156,29 @@ api.post("/orders", limit(40), (req, res) => {
       shipping,
       Date.now(),
     );
-    return pack(one("SELECT * FROM orders WHERE id=?", id));
+    return pack(await one("SELECT * FROM orders WHERE id=?", id));
   });
   res.json(result);
 });
-api.post("/track", limit(50), (req, res) => {
+api.post("/track", limit(50), async (req, res) => {
   const { id, email } = lookup.parse(req.body);
-  const row = one("SELECT * FROM orders WHERE id=? AND email=?", id, email);
+  const row = await one(
+    "SELECT * FROM orders WHERE id=? AND email=?",
+    id,
+    email,
+  );
   if (!row) fail("Check the order number and email address.", 404);
   res.json(pack(row));
 });
-api.post("/cancel", limit(25), (req, res) => {
+api.post("/cancel", limit(25), async (req, res) => {
   const { id, email } = lookup.parse(req.body);
   res.json(
-    atomic(() => {
-      const row = one("SELECT * FROM orders WHERE id=? AND email=?", id, email);
+    await atomic(async () => {
+      const row = await one(
+        "SELECT * FROM orders WHERE id=? AND email=?",
+        id,
+        email,
+      );
       if (row?.status !== "Placed")
         fail("Order unavailable or already being packed.", 409);
       return statusChange(row, "Cancelled");
@@ -169,17 +189,21 @@ api.post("/login", limit(12), async (req, res) => {
   const { name, password } = z
     .object({ name: str(32), password: str(150) })
     .parse(req.body);
-  const user = one("SELECT * FROM admins WHERE name=?", name);
+  const user = await one("SELECT * FROM admins WHERE name=?", name);
   const result = await derive(password, user?.salt || token(), 64);
   if (
     !user ||
     !timingSafeEqual(Buffer.from(user.hash, "hex"), result) ||
-    !one("SELECT 1 FROM admins WHERE name=? AND hash=?", name, user.hash)
+    !(await one(
+      "SELECT 1 FROM admins WHERE name=? AND hash=?",
+      name,
+      user.hash,
+    ))
   )
     fail("Check your username and password.", 401);
   const sid = token();
-  run("DELETE FROM sessions WHERE expires<=?", Date.now());
-  run(
+  await run("DELETE FROM sessions WHERE expires<=?", Date.now());
+  await run(
     "INSERT INTO sessions VALUES(?,?,?)",
     digest(sid),
     name,
@@ -189,16 +213,17 @@ api.post("/login", limit(12), async (req, res) => {
     maxAge: 28800000,
     httpOnly: true,
     sameSite: "strict",
-    secure: process.env.SECURE_COOKIE === "1" || req.secure,
+    secure:
+      !!process.env.VERCEL || process.env.SECURE_COOKIE === "1" || req.secure,
     path: "/api",
   });
   res.json({ name });
 });
-api.use("/admin", (req, res, next) => {
+api.use("/admin", async (req, res, next) => {
   const sid = digest(
     req.headers.cookie?.match(/(?:^|; *)boop=([a-f0-9]{64})/)?.[1] || "",
   );
-  const session = one(
+  const session = await one(
     "SELECT * FROM sessions WHERE id=? AND expires>?",
     sid,
     Date.now(),
@@ -208,30 +233,32 @@ api.use("/admin", (req, res, next) => {
   next();
 });
 addAdoption(api, limit, fail);
-api.get("/admin", (req, res) =>
+api.get("/admin", async (req, res) =>
   res.json({
     name: req.session.name,
-    dogs: all("SELECT * FROM dogs ORDER BY rowid"),
-    applications: all(
+    dogs: await all("SELECT * FROM dogs ORDER BY rowid"),
+    applications: await all(
       "SELECT id,kind,dog,subject,name,email,city,message,status,created,updated FROM applications ORDER BY created DESC",
     ),
-    products: all("SELECT * FROM products ORDER BY rowid"),
-    orders: all("SELECT * FROM orders ORDER BY created DESC").map((row) => ({
-      ...pack(row),
-      customer: JSON.parse(row.customer),
-    })),
+    products: await all("SELECT * FROM products ORDER BY rowid"),
+    orders: (await all("SELECT * FROM orders ORDER BY created DESC")).map(
+      (row) => ({
+        ...pack(row),
+        customer: JSON.parse(row.customer),
+      }),
+    ),
     states,
   }),
 );
-api.post("/admin/logout", (req, res) => {
-  run("DELETE FROM sessions WHERE id=?", req.session.id);
+api.post("/admin/logout", async (req, res) => {
+  await run("DELETE FROM sessions WHERE id=?", req.session.id);
   res.clearCookie("boop", { path: "/api" }).json({ ok: true });
 });
 api.post(
   "/admin/upload",
   express.raw({
     type: ["image/png", "image/jpeg", "image/webp"],
-    limit: "6mb",
+    limit: "4mb",
   }),
   async (req, res) => {
     if (!Buffer.isBuffer(req.body)) fail("Select a JPEG, PNG or WebP file.");
@@ -240,27 +267,21 @@ api.post(
       const image = sharp(req.body, { limitInputPixels: 30000000 });
       if (!["png", "jpeg", "webp"].includes((await image.metadata()).format))
         throw Error();
-      await image
+      const bytes = await image
         .rotate()
         .resize(1200, 1200, { fit: "inside", withoutEnlargement: true })
         .webp({ quality: 88 })
-        .toFile(resolve(uploads, name));
+        .toBuffer();
+      await savePhoto(name, bytes);
     } catch {
-      fail("Use a valid photo under 6 MB and 30 megapixels.");
+      fail("Use a valid photo under 4 MB and 30 megapixels.");
     }
     res.json({ image: "/uploads/" + name });
   },
 );
-api.post("/admin/products/:id", (req, res) => {
+api.post("/admin/products/:id", async (req, res) => {
   const p = product.parse(req.body);
-  if (
-    !existsSync(
-      p.image.startsWith("/uploads/")
-        ? resolve(uploads, p.image.slice(9))
-        : resolve("public", p.image.slice(1)),
-    )
-  )
-    fail("Select a product photo.");
+  if (!(await hasPhoto(p.image))) fail("Select a product photo.");
   const args = [
     p.name,
     p.category,
@@ -272,17 +293,19 @@ api.post("/admin/products/:id", (req, res) => {
   ];
   const id = req.params.id === "new" ? randomUUID() : req.params.id;
   if (req.params.id === "new")
-    run(
+    await run(
       "INSERT INTO products(name,category,price,stock,description,image,active,id) VALUES(?,?,?,?,?,?,?,?)",
       ...args,
       id,
     );
   else if (
-    !run(
-      "UPDATE products SET name=?,category=?,price=?,stock=?,description=?,image=?,active=?,version=version+1 WHERE id=? AND version=?",
-      ...args,
-      id,
-      p.version,
+    !(
+      await run(
+        "UPDATE products SET name=?,category=?,price=?,stock=?,description=?,image=?,active=?,version=version+1 WHERE id=? AND version=?",
+        ...args,
+        id,
+        p.version,
+      )
     ).changes
   )
     fail(
@@ -291,7 +314,7 @@ api.post("/admin/products/:id", (req, res) => {
     );
   res.json({ id });
 });
-api.post("/admin/orders/:id", (req, res) => {
+api.post("/admin/orders/:id", async (req, res) => {
   const { status, tracking } = z
     .object({
       status: str(20),
@@ -299,14 +322,16 @@ api.post("/admin/orders/:id", (req, res) => {
     })
     .parse(req.body);
   res.json(
-    atomic(() => {
-      const row = one("SELECT * FROM orders WHERE id=?", req.params.id);
+    await atomic(async () => {
+      const row = await one("SELECT * FROM orders WHERE id=?", req.params.id);
       if (!row) fail("Order not found.", 404);
       return statusChange(row, status, tracking);
     }),
   );
 });
-api.use((req, res) => res.status(404).json({ error: "Unknown request." }));
+api.use(async (req, res) =>
+  res.status(404).json({ error: "Unknown request." }),
+);
 api.use((err, req, res, next) => {
   if (err instanceof z.ZodError)
     return res.status(400).json({
@@ -317,7 +342,7 @@ api.use((err, req, res, next) => {
   res.status(status).json({
     error:
       status === 413
-        ? "File too large. The limit is 6 MB."
+        ? "File too large. The limit is 4 MB."
         : status === 500
           ? "Unable to complete request. Please retry."
           : err instanceof SyntaxError

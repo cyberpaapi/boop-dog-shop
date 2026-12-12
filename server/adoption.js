@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { randomUUID, randomBytes } from "node:crypto";
-import { resolve } from "node:path";
-import { existsSync } from "node:fs";
-import { db, run, one, all, atomic, uploads, digest } from "./db.js";
+import { db, run, one, all, atomic, hasPhoto, digest } from "./db.js";
 
 const sample = [
   [
@@ -79,20 +77,20 @@ const sample = [
   ],
 ];
 // Additive migration. Existing shops keep their inventory, sessions and orders.
-atomic(() => {
-  db.exec(`CREATE TABLE IF NOT EXISTS dogs(
+await atomic(async () => {
+  await db.exec(`CREATE TABLE IF NOT EXISTS dogs(
  id TEXT PRIMARY KEY, name TEXT, months INTEGER, sex TEXT, size TEXT, city TEXT,
  breed TEXT, energy TEXT, image TEXT, story TEXT, status TEXT DEFAULT 'Available', version INTEGER DEFAULT 1);
  CREATE TABLE IF NOT EXISTS applications(
  id TEXT PRIMARY KEY, request TEXT UNIQUE, fingerprint TEXT, kind TEXT, dog TEXT REFERENCES dogs(id),
  subject TEXT, name TEXT, email TEXT, city TEXT, message TEXT, status TEXT DEFAULT 'Received', created INTEGER, updated INTEGER);`);
-  if (!one("SELECT 1 FROM settings WHERE key='adoption-v1'")) {
+  if (!(await one("SELECT 1 FROM settings WHERE key='adoption-v1'"))) {
     for (const row of sample)
-      run(
+      await run(
         "INSERT INTO dogs(id,name,months,sex,size,city,breed,energy,image,story) VALUES(?,?,?,?,?,?,?,?,?,?)",
         ...row,
       );
-    run("INSERT INTO settings VALUES('adoption-v1','1')");
+    await run("INSERT INTO settings VALUES('adoption-v1','1')");
   }
 });
 const field = (n) => z.string().trim().min(1).max(n);
@@ -140,10 +138,12 @@ const publicFields = ({ id, kind, subject, status, created, updated }) => ({
   updated,
 });
 export function addAdoption(api, limit, fail) {
-  api.get("/dogs", (_, res) =>
-    res.json(all("SELECT * FROM dogs WHERE status='Available' ORDER BY rowid")),
+  api.get("/dogs", async (_, res) =>
+    res.json(
+      await all("SELECT * FROM dogs WHERE status='Available' ORDER BY rowid"),
+    ),
   );
-  api.post("/applications", limit(20), (req, res) => {
+  api.post("/applications", limit(20), async (req, res) => {
     const a = application.parse(req.body);
     if (["Clinic", "Spa", "Cafe", "Boarding"].includes(a.kind)) {
       const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
@@ -159,8 +159,8 @@ export function addAdoption(api, limit, fail) {
     }
     const fp = digest(JSON.stringify(a));
     res.json(
-      atomic(() => {
-        const prior = one(
+      await atomic(async () => {
+        const prior = await one(
           "SELECT * FROM applications WHERE request=?",
           a.request,
         );
@@ -171,7 +171,7 @@ export function addAdoption(api, limit, fail) {
         }
         const dog =
           a.kind === "Adopt"
-            ? one(
+            ? await one(
                 "SELECT * FROM dogs WHERE id=? AND status='Available'",
                 a.dog || "",
               )
@@ -180,7 +180,7 @@ export function addAdoption(api, limit, fail) {
           fail("This dog is no longer listed. Please choose another dog.", 409);
         const id = "AD-" + randomBytes(6).toString("hex").toUpperCase();
         const now = Date.now();
-        run(
+        await run(
           "INSERT INTO applications (id,request,fingerprint,kind,dog,subject,name,email,city,message,created,updated) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
           id,
           a.request,
@@ -195,13 +195,15 @@ export function addAdoption(api, limit, fail) {
           now,
           now,
         );
-        return publicFields(one("SELECT * FROM applications WHERE id=?", id));
+        return publicFields(
+          await one("SELECT * FROM applications WHERE id=?", id),
+        );
       }),
     );
   });
-  api.post("/applications/track", limit(40), (req, res) => {
+  api.post("/applications/track", limit(40), async (req, res) => {
     const q = z.object({ id: field(25).toUpperCase(), email }).parse(req.body);
-    const row = one(
+    const row = await one(
       "SELECT * FROM applications WHERE id=? AND email=?",
       q.id,
       q.email,
@@ -210,16 +212,9 @@ export function addAdoption(api, limit, fail) {
     res.json(publicFields(row));
   });
   // These routes must be mounted after the existing /admin session check.
-  api.post("/admin/dogs/:id", (req, res) => {
+  api.post("/admin/dogs/:id", async (req, res) => {
     const p = dogFields.parse(req.body);
-    if (
-      !existsSync(
-        p.image.startsWith("/uploads/")
-          ? resolve(uploads, p.image.slice(9))
-          : resolve("public", p.image.slice(1)),
-      )
-    )
-      fail("Select a dog photo.");
+    if (!(await hasPhoto(p.image))) fail("Select a dog photo.");
     const values = [
       p.name,
       p.months,
@@ -234,23 +229,25 @@ export function addAdoption(api, limit, fail) {
     ];
     const id = req.params.id === "new" ? randomUUID() : req.params.id;
     if (req.params.id === "new")
-      run(
+      await run(
         "INSERT INTO dogs(name,months,sex,size,city,breed,energy,story,image,status,id) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
         ...values,
         id,
       );
     else if (
-      !run(
-        "UPDATE dogs SET name=?,months=?,sex=?,size=?,city=?,breed=?,energy=?,story=?,image=?,status=?,version=version+1 WHERE id=? AND version=?",
-        ...values,
-        id,
-        p.version,
+      !(
+        await run(
+          "UPDATE dogs SET name=?,months=?,sex=?,size=?,city=?,breed=?,energy=?,story=?,image=?,status=?,version=version+1 WHERE id=? AND version=?",
+          ...values,
+          id,
+          p.version,
+        )
       ).changes
     )
       fail("Profile has changed. Refresh before editing.", 409);
     res.json({ id });
   });
-  api.post("/admin/applications/:id", (req, res) => {
+  api.post("/admin/applications/:id", async (req, res) => {
     const { status, previous } = z
       .object({
         status: z.enum([
@@ -265,12 +262,14 @@ export function addAdoption(api, limit, fail) {
       })
       .parse(req.body);
     if (
-      !run(
-        "UPDATE applications SET status=?,updated=? WHERE id=? AND status=?",
-        status,
-        Date.now(),
-        req.params.id,
-        previous,
+      !(
+        await run(
+          "UPDATE applications SET status=?,updated=? WHERE id=? AND status=?",
+          status,
+          Date.now(),
+          req.params.id,
+          previous,
+        )
       ).changes
     )
       fail("Application has changed. Refresh to see the latest status.", 409);
