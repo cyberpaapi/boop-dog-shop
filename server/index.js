@@ -56,6 +56,7 @@ if (process.argv.includes("--dev")) {
       "/boarding",
       "/animal-police",
       "/applications",
+      "/contact",
       "/saved",
     ],
     (_, res) => res.sendFile(resolve("dist/index.html")),

@@ -16,7 +16,7 @@ export function age(months) {
     ? years + " year" + (years === 1 ? "" : "s")
     : months + " month" + (months === 1 ? "" : "s");
 }
-export function Interest({ dog, kind = "Adopt", close }) {
+export function Interest({ dog, kind = "Adopt", choices, loading, close }) {
   const [result, set] = useState(null),
     [busy, wait] = useState(false),
     [error, report] = useState(""),
@@ -24,7 +24,16 @@ export function Interest({ dog, kind = "Adopt", close }) {
   const request = useRef(crypto.randomUUID());
   const service = ["Clinic", "Spa", "Cafe", "Boarding"].includes(kind);
   const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
-  const title = dog ? "Adopt " + dog.name : service ? kind + " enquiry" : kind;
+  const contact = kind === "Contact";
+  const title = contact
+    ? "Contact us"
+    : choices
+      ? "Apply to adopt"
+      : dog
+        ? "Adopt " + dog.name
+        : service
+          ? kind + " enquiry"
+          : kind;
   async function submit(e) {
     e.preventDefault();
     if (busy) return;
@@ -35,7 +44,7 @@ export function Interest({ dog, kind = "Adopt", close }) {
       const row = await api("applications", {
         ...data,
         kind,
-        dog: dog?.id,
+        dog: dog?.id || data.dog,
         consent: !!data.consent,
         request: request.current,
       });
@@ -72,8 +81,11 @@ export function Interest({ dog, kind = "Adopt", close }) {
             {copied ? "Copied" : "Copy reference"}
           </button>
           <p>
-            This is a demo. No real {service ? "booking" : "placement"} has been
-            made.
+            {contact
+              ? "Demo message saved for review in the staff panel. No email was sent."
+              : service
+                ? "This is a demo. No booking has been made."
+                : "This is a demo. No placement has been made."}
           </p>
           <a className="primary" href="/applications">
             Track request
@@ -87,6 +99,30 @@ export function Interest({ dog, kind = "Adopt", close }) {
               ? "This is a request for availability."
               : "The team reviews each request."}
           </p>
+          {choices && (
+            <label>
+              Which dog would you like to meet?
+              <select name="dog" required defaultValue="">
+                <option value="" disabled>
+                  {loading
+                    ? "Loading dogs…"
+                    : choices.length
+                      ? "Choose a dog"
+                      : "No dogs available"}
+                </option>
+                {choices.map((d) => (
+                  <option value={d.id} key={d.id}>
+                    {d.name} · {d.city} · {age(d.months)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {choices && (
+            <a href="/adopt" className="link">
+              Browse dog profiles <ArrowUpRight size={18} />
+            </a>
+          )}
           <Field
             label="Your name"
             name="name"
@@ -126,6 +162,8 @@ export function Interest({ dog, kind = "Adopt", close }) {
             {dog
               ? "What would a day with " + dog.name + " look like?"
               : {
+                  Adopt: "Tell us about your home and daily routine",
+                  Contact: "How can we help?",
                   Cafe: "Party size, number of dogs and preferred time",
                   Clinic:
                     "Dog’s name and preferred time. Leave medical details out.",
@@ -151,7 +189,9 @@ export function Interest({ dog, kind = "Adopt", close }) {
               ? "Saving…"
               : service
                 ? "Request availability"
-                : "Submit application"}
+                : contact
+                  ? "Send message"
+                  : "Submit application"}
           </button>
         </form>
       )}

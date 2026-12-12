@@ -1,6 +1,6 @@
 # Ohh My Dog India
 
-A dog adoption site for Mumbai with foster and volunteer applications, clinic, spa, cafe and boarding enquiries, a merchandise shop and one staff dashboard. This is a working demo with fictional dog listings and sample products.
+A puppy and dog adoption site for Mumbai. Scroll through the introduction, adoption profiles, activity matching, clinic, spa, cafe, boarding and merchandise. The menu also links to Animal Police, a separate initiative for volunteering and fostering. A shared staff dashboard handles requests, contact messages and orders. This is a working demo with fictional dog listings and sample products.
 
 **[Page-by-page guide](docs/pages.md)** · [Meet the dogs locally](http://127.0.0.1:4173/adopt) · [Merchandise](http://127.0.0.1:4173/merchandise)
 
@@ -32,7 +32,7 @@ Staff accounts belong to the specific running site. On that server run `npm run 
 
 ## Try an adoption
 
-Meet Chutney from the homepage, open his profile, save him and apply with sample details. Copy the reference and enter it with your email on **Track request**. Open **Staff login → Requests** to update the status. Check the reference again to see the change. Use **Dogs** to add a listing, change its story, upload a public picture or mark a dog as adopted. See the [page guide](docs/pages.md) for service and welfare requests.
+Select **Apply to adopt** (or **Adopt** on a phone) in the header and choose a dog, or open Chutney’s profile from the homepage, save him and apply with sample details. Copy the reference and enter it with your email on **Track request**. Open **Staff login → Requests** to update the status. Check the reference again to see the change. Use **Dogs** to add a listing, change its story, upload a public picture or mark a dog as adopted. See the [page guide](docs/pages.md) for service and welfare requests.
 
 ## Try a complete sale
 

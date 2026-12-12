@@ -13,7 +13,7 @@ export const categories = ["Walk", "Play", "Dine", "Rest"];
 export function Logo() {
   return (
     <a className="logo brand" href="/" aria-label="Ohh My Dog India">
-      Ohh My Dog
+      <img src="/ohh-my-dog.jpg" width="510" height="343" alt="Ohh My Dog" />
     </a>
   );
 }
@@ -102,9 +102,9 @@ export function Header({ open, count, saved = 0, shop }) {
 const slides = [
   [
     "retro",
-    "Good dogs.",
-    "Bad habits.",
-    "Gear for zoomies, sock theft and emergency poop stops.",
+    "Everyday",
+    "dog gear.",
+    "For morning walks, muddy paws and afternoons at the park.",
     "All",
     "Golden retriever in turquoise sunglasses and a red bandana",
   ],

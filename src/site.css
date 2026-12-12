@@ -8,13 +8,6 @@
   --coffee: #ffb1ca;
   --stay: #ffc383;
 }
-.logo.brand,
-.top .logo.brand,
-.admin .logo.brand {
-  font-size: clamp(29px, 3vw, 44px);
-  white-space: nowrap;
-  letter-spacing: -0.045em;
-}
 a.primary,
 .link {
   display: inline-flex;
@@ -26,26 +19,20 @@ a.primary {
   white-space: nowrap;
   line-height: 1.2;
 }
-.portalNav .options {
-  width: max-content;
-}
-.portalNav .options a {
+.separateCause {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #141c3566;
   display: flex;
   align-items: center;
-  min-height: 46px;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 700;
 }
-.portalNav .requestLink {
-  font-size: 16px;
-  min-height: 46px;
-}
-.portalNav .tools {
-  gap: 20px;
-}
-.portalNav .tools .icon {
-  gap: 3px;
-}
-.portalNav nav {
-  gap: clamp(18px, 2.6vw, 42px);
+.separateCause small {
+  font-size: 14px;
+  font-weight: 500;
+  margin-left: 6px;
 }
 .sniff {
   background: var(--yellow);
@@ -163,7 +150,6 @@ a.primary {
   border: 0;
 }
 .directory,
-.services,
 .cause .duo,
 .steps,
 .profile,
@@ -188,7 +174,6 @@ a.primary {
   margin-top: 14px;
 }
 .doggrid,
-.catalog,
 .duo,
 .dogFilters,
 .footLinks {
@@ -197,7 +182,6 @@ a.primary {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .doggrid,
-.catalog,
 .dogFilters {
   margin-top: 32px;
 }
@@ -240,12 +224,10 @@ a.primary {
 .likeDog[aria-pressed="true"] {
   background: var(--color-accent);
 }
-.pup .row svg,
-.service .row svg {
+.pup .row svg {
   transition: transform 0.25s ease;
 }
-.pup a:hover .row svg,
-.service:hover .row svg {
+.pup a:hover .row svg {
   transform: translate(3px, -3px);
 }
 .mug,
@@ -262,12 +244,9 @@ a.primary {
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 12px;
 }
-.duo,
-.catalog {
+.duo {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-}
-.duo {
   gap: clamp(36px, 6vw, 114px);
 }
 .duo .stack,
@@ -289,9 +268,7 @@ a.primary {
 .cause .pan img {
   aspect-ratio: 1.5;
 }
-.catalog {
-  row-gap: 32px;
-}
+
 .clinic {
   background: var(--sea);
 }
@@ -304,19 +281,8 @@ a.primary {
 .boarding {
   background: var(--stay);
 }
-.catalog a {
-  border-radius: var(--radius);
-  overflow: clip;
-}
-.catalog .pan {
-  border-radius: 0;
-}
-.catalog img,
 .servicePage img {
   aspect-ratio: 1.6;
-}
-.catalog .row {
-  padding: 22px 26px;
 }
 .footLinks {
   margin-top: 28px;
@@ -373,16 +339,6 @@ a.primary {
   flex: none;
 }
 @media (min-width: 761px) and (max-width: 1080px) {
-  .portalNav .top nav {
-    display: none;
-  }
-  .portalNav .mobile {
-    display: flex;
-  }
-  .portalNav .brand {
-    margin-right: auto;
-    margin-left: 10px;
-  }
   .lead {
     margin: 0;
     width: 46%;
@@ -420,17 +376,6 @@ a.primary {
   }
 }
 @media (max-width: 760px) {
-  .portalNav .requestLink {
-    display: none;
-  }
-  .top .logo.brand,
-  .admin .logo.brand {
-    font-size: clamp(22px, 6.6vw, 34px);
-  }
-  .portalNav .top .logo.brand {
-    font-size: 30px;
-    margin: auto;
-  }
   .top .tools .icon {
     width: 38px;
   }
@@ -519,32 +464,18 @@ a.primary {
     right: 16px;
     bottom: 16px;
   }
-  .duo,
-  .catalog {
+  .duo {
     grid-template-columns: minmax(0, 1fr);
   }
-  .catalog,
   .footLinks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .catalog .row {
-    padding: 14px;
-    gap: 0;
-  }
-  .catalog .row svg {
-    display: none;
-  }
-  .catalog h3 {
-    font-size: clamp(20px, 5vw, 28px);
-  }
-  .catalog img,
   .servicePage img,
   .cause .pan img {
     aspect-ratio: 4/5;
   }
   .directory,
   .profile,
-  .services,
   .steps,
   .servicePage .duo,
   .cause .duo {

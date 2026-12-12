@@ -89,8 +89,81 @@ try {
         getComputedStyle(document.querySelector(".zoomLens")).transform,
       ).a > 1.08,
   );
+  assert.equal(await page.$("main .cause"), null);
+  assert.equal(await page.$$eval(".careChapter", (nodes) => nodes.length), 4);
+  assert.equal(
+    await page.$$eval(".quickShop .pick", (nodes) => nodes.length),
+    4,
+  );
+  assert.equal(await page.$eval(".logo img", (img) => img.naturalWidth), 510);
+  const scrollScene = async (selector, y = 70) =>
+    page.$eval(
+      selector,
+      (el, y) => {
+        window.scrollBy({
+          top: el.getBoundingClientRect().top - y,
+          behavior: "instant",
+        });
+      },
+      y,
+    );
+  await scrollScene(".match");
+  await button("Quiet days");
+  await text("Meet Ladoo");
+  await button("Daily walks");
+  await click(".matchSwitch [aria-label='Next dog']");
+  await text("Meet Chutney");
+  for (const slug of ["clinic", "spa", "cafe", "boarding"]) {
+    const sel = "#visit-" + slug;
+    await scrollScene(sel);
+    await page.waitForFunction(
+      (sel) =>
+        parseFloat(
+          getComputedStyle(document.querySelector(sel + " h2")).opacity,
+        ) > 0.92,
+      {},
+      sel,
+    );
+    assert.ok(
+      (await page.$eval(sel + " img", (im) => im.currentSrc)).endsWith(
+        slug + "-mobile.webp",
+      ),
+    );
+    const target = await page.$eval(sel + " a", (a) => [
+      a.getAttribute("href"),
+      a.getBoundingClientRect().right,
+    ]);
+    assert.equal(target[0], "/" + slug);
+    assert.ok(target[1] <= 375);
+  }
+  await scrollScene(".quickShop");
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll(".pick img")].every(
+      (img) => img.naturalWidth,
+    ),
+  );
+  assert.ok(
+    await page.$(
+      ".pick[href='/merchandise?product=bags'] img[src='/squat.webp']",
+    ),
+  );
+  assert.ok(
+    await page.$(
+      ".pick[href='/merchandise?product=leash'] img[src='/pee.webp']",
+    ),
+  );
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await click(".pauseMotion");
+  assert.equal(
+    await page.$eval(".chapterFrame", (el) => getComputedStyle(el).position),
+    "relative",
+  );
+  await click(".openMenu");
+  await page.waitForSelector("dialog a[href='/contact']");
+  await click("dialog [aria-label=Close]");
+  await click(".requestLink");
+  await page.select("dialog select[name=dog]", "ladoo");
+  await click("dialog [aria-label=Close]");
   await click(".dogFocus .nose");
   await page.waitForSelector(".nose span");
   const visit = async (path) => {
@@ -104,7 +177,7 @@ try {
   await visit("/saved");
   await page.waitForSelector('a[href="/adopt/chutney"]');
   await visit("/adopt/chutney");
-  await button("Apply to adopt");
+  await click(".profile .primary");
   const enquiry = async () => {
     for (const [name, value] of Object.entries({
       name: "Test applicant",
@@ -135,6 +208,17 @@ try {
     await text("Adoption of Chutney • " + status);
   };
   await track("Received");
+  await visit("/contact");
+  await button("Send a message");
+  await enquiry();
+  await button("Send message");
+  await text("Request saved");
+  await visit("/");
+  await click(".requestLink");
+  await page.select("dialog select[name=dog]", "ladoo");
+  await enquiry();
+  await button("Submit application");
+  await text("Request saved");
   for (const slug of ["clinic", "spa", "cafe", "animal-police", "boarding"]) {
     await visit("/" + slug);
     await page.waitForSelector(".pan img");
@@ -212,7 +296,10 @@ try {
   await page.type("input[name=password]", password);
   await button("Sign in");
   await text(reference);
+  await page.select(".filters select", "Contact");
+  await text("Test applicant");
   await page.select(".filters select", "Adopt");
+  await page.type(".filters input", reference);
   await click(".record");
   await text("Test applicant • Mumbai");
   await page.select("dialog select[name=status]", "In review");

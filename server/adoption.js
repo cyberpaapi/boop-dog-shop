@@ -116,6 +116,7 @@ const application = z.object({
     "Adopt",
     "Foster",
     "Volunteer",
+    "Contact",
     "Clinic",
     "Spa",
     "Cafe",

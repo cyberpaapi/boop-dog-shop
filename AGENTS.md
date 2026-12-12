@@ -2,7 +2,7 @@
 
 ## Purpose and experience
 
-Ohh My Dog India helps people meet and adopt dogs. Keep the homepage centred on adoption. Merchandise is a separate shopping flow. Clinic, Spa, Cafe and Boarding collect availability requests. Animal Police covers volunteering and fostering. Preserve the names in [the page guide](docs/pages.md). Use fictional details for testing and keep demo disclaimers until operators can receive and fulfil real requests.
+Ohh My Dog India helps people meet and adopt dogs. Keep the homepage centred on adoption. Merchandise is a separate shopping flow. Clinic, Spa, Cafe and Boarding collect availability requests. Animal Police covers volunteering and fostering as a separate initiative linked in the menu and footer. Keep it outside the homepage sequence. Contact messages are a distinct request type. Preserve the names in [the page guide](docs/pages.md). Use fictional details for testing and keep demo disclaimers until operators can receive and fulfil real requests.
 
 Use the portrait and landscape artwork as separate compositions. Hero movement and scroll zoom use GSAP ScrollTrigger. Keep the pause control, image dimensions, matchMedia cleanup, reduced-motion fallback and high-priority opening image. See [the art notes](docs/art.md).
 
@@ -16,6 +16,8 @@ Preserve the established storefront on maintenance tasks. Aryan requests Hallmar
 | --- | --- |
 | `src/main.jsx` | Route split between the adoption site, shop and staff panel |
 | `src/Site.jsx`, `src/site.css` | Navigation, responsive artwork, animation, adoption home, service pages and Animal Police |
+| `src/Chapters.jsx`, `src/chapters.css` | Scroll scenes, adoption introduction, energy-based suggestions, individual service portraits, in-stock products and shared logo styles |
+| `src/PortalNav.jsx` | Full menu, direct adoption entry and contact enquiries |
 | `src/Adoption.jsx` | Directory, profiles, saved dogs, applications and request lookup |
 | `src/Intake.jsx` | Staff request review and dog profile editor |
 | `server/adoption.js` | Additive migration, demo dogs, applications, status lookup and dog edits |
@@ -36,6 +38,7 @@ Read README.md and docs/pages.md first. Use Node 24.15+, npm ci and npm run dev.
 
 - Run `npm test`, `npm run build` and, with CHROME_PATH configured, `npm run test:browser`. Check the bag and dialogs at 320, 375, 768 and 1440 CSS pixels. Refresh docs previews after visual changes.
 - Keep the lockfile. Do not commit data, uploads, environment files, generated credentials, order exports or dependency folders. Inspect the staged diff and file list before publishing.
+- Maintain a single continuous homepage with a distinct scroll treatment per service. Keep navigation and forms usable without motion. A change to a service must update the route, menu, art pair, scene copy, request validation and staff filters. The adoption header opens the same form as a profile, with a selector when the dog is unknown. The energy picker only suggests available dogs. Product IDs used in the homepage portrait pairings must stay aligned with the catalogue. Disabled or sold-out products fall back to available gear.
 - Product changes normally go through staff tools. Seed data applies once per database. Schema changes need an explicit migration and a backup plan. Never delete a working database to force reseeding.
 - For a collection change update categories in Home, validation in the API, the matching lowercase image in public, demo products, recommendations and tests together. The campaign and behaviour photos live separately from editable item images.
 - Money uses whole INR. Keep shipping and checkout copy consistent with server pricing and tests. If adding fractional amounts migrate all persisted and displayed values together.

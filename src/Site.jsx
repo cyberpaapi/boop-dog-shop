@@ -3,8 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   PawPrint,
-  ChevronDown,
-  Menu,
   Heart,
   Pause,
   Play,
@@ -12,15 +10,23 @@ import {
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Logo } from "./Home";
-import { Dialog } from "./common";
+import { Navigation, Contact } from "./PortalNav";
 import { Dogs, Interest, Profile, Tracking, useDogs } from "./Adoption";
+import {
+  Intro,
+  Match,
+  Showcases,
+  QuickShop,
+  useFeatured,
+  animateChapters,
+} from "./Chapters";
 gsap.registerPlugin(ScrollTrigger);
 
 const services = [
   [
     "clinic",
     "Clinic",
-    "A check-up for the pup who suspects every car ride ends at the vet.",
+    "Let’s plan your dog’s next check-up together.",
     "Ask for a visit",
     "Tell us when you can visit and who you’re bringing. The team can discuss timings and what records to bring. This demo cannot provide urgent care or medical advice.",
     "A collie wearing a stethoscope",
@@ -28,7 +34,7 @@ const services = [
   [
     "spa",
     "Spa",
-    "For dogs who roll in mud faster than you can say “please don’t.”",
+    "A gentle groom, at a pace that suits your dog.",
     "Plan a groom",
     "Tell us about your dog’s coat, size and comfort with baths or brushes. Ask about available grooming options, the time needed and the cost before your visit.",
     "A white poodle in bubbles with a pink towel",
@@ -36,7 +42,7 @@ const services = [
   [
     "cafe",
     "Cafe",
-    "Coffee for you. An entire room of potential best friends for your dog.",
+    "Meet friends over coffee and bring your dog along.",
     "Plan a cafe visit",
     "Planning a visit to Cafe PeFe in Mumbai? Share the number of people and dogs in your group. Ask about entry, seating and current house rules before you travel.",
     "A corgi in sunglasses at a cafe table",
@@ -58,81 +64,9 @@ const links = [
   ...services.map(([slug, name]) => ["/" + slug, "Ohh My Dog " + name]),
   ["/animal-police", "Animal Police"],
   ["/applications", "Track request"],
+  ["/contact", "Contact us"],
   ["/how-it-works", "How adoption works"],
 ];
-function Navigation({ count }) {
-  const [menu, show] = useState(false),
-    [sub, set] = useState(false);
-  return (
-    <>
-      <a href="#main" className="skip">
-        Skip to content
-      </a>
-      <header className="mast portalNav">
-        <div className="container top">
-          <button
-            className="mobile icon"
-            aria-label="Menu"
-            onClick={() => show(true)}
-          >
-            <Menu />
-          </button>
-          <Logo />
-          <nav aria-label="Main">
-            <a href="/adopt">Adopt a dog</a>
-            <div
-              className="dropdown"
-              onBlur={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget)) set(false);
-              }}
-              onKeyDown={(e) => e.key === "Escape" && set(false)}
-            >
-              <button aria-expanded={sub} onClick={() => set(!sub)}>
-                Services <ChevronDown size={16} />
-              </button>
-              {sub && (
-                <div className="options">
-                  {links.slice(3, 7).map(([to, name]) => (
-                    <a key={to} href={to}>
-                      {name}
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
-            <a href="/merchandise">Merchandise</a>
-            <a href="/animal-police">Animal Police</a>
-          </nav>
-          <div className="tools">
-            <a
-              className="icon link"
-              href="/saved"
-              aria-label={"Saved dogs, " + count}
-            >
-              <Heart fill={count ? "currentColor" : "none"} />
-              {count || null}
-            </a>
-            <a href="/applications" className="primary requestLink">
-              Track request
-            </a>
-          </div>
-        </div>
-      </header>
-      {menu && (
-        <Dialog title="Menu" close={() => show(false)}>
-          <div className="stack menu">
-            {links.map(([to, name]) => (
-              <a key={to} href={to}>
-                {name}
-              </a>
-            ))}
-            <a href="/saved">Saved dogs</a>
-          </div>
-        </Dialog>
-      )}
-    </>
-  );
-}
 function Portrait({ slug, alt, priority = false }) {
   return (
     <picture>
@@ -167,9 +101,8 @@ function Bands() {
     </svg>
   );
 }
-function Hero() {
-  const [boop, set] = useState(0),
-    [paused, pause] = useState(false);
+function Hero({ paused, pause }) {
+  const [boop, set] = useState(0);
   const stage = useRef();
   useLayoutEffect(() => {
     if (paused) return;
@@ -271,7 +204,7 @@ function Hero() {
             <br />
             first sniff.
           </h1>
-          <p>Adopt a dog who’s just your kind of weird.</p>
+          <p>Meet the puppies and dogs waiting for a home like yours.</p>
           <div className="actions">
             <a className="primary" href="/adopt">
               <PawPrint fill="currentColor" size={21} />
@@ -320,7 +253,7 @@ function Hero() {
         <button
           className="pauseMotion round"
           onClick={() => pause(!paused)}
-          aria-label={paused ? "Play hero motion" : "Pause hero motion"}
+          aria-label={paused ? "Play page motion" : "Pause page motion"}
         >
           {paused ? (
             <Play fill="currentColor" size={17} />
@@ -332,29 +265,9 @@ function Hero() {
     </section>
   );
 }
-function Services() {
-  return (
-    <section className="services container">
-      <h2>Dog days, sorted.</h2>
-      <div className="catalog">
-        {services.map(([slug, name, , , , alt]) => (
-          <a href={"/" + slug} className={"service " + slug} key={slug}>
-            <div className="pan">
-              <Portrait slug={slug} alt={alt} />
-            </div>
-            <div className="row">
-              <h3>Ohh My Dog {name}</h3>
-              <ArrowUpRight />
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
-  );
-}
-function Cause({ page = false }) {
+function Cause() {
   const [kind, set] = useState("");
-  const Title = page ? "h1" : "h2";
+
   return (
     <section className="cause">
       <div className="duo container">
@@ -362,36 +275,29 @@ function Cause({ page = false }) {
           <Portrait
             slug="animal-police"
             alt="A young indie dog looking up from a Mumbai street"
-            priority={page}
+            priority
           />
         </div>
         <div className="stack">
-          <Title>Animal Police</Title>
+          <h1>Animal Police</h1>
           <p>
-            Our animal welfare NGO brings people together to help dogs find safe
-            homes.
+            Animal Police is a separate welfare initiative that helps dogs find
+            safe homes.
           </p>
-          {page ? (
-            <>
-              <p>
-                Offer a temporary home while a dog waits for a family, or
-                volunteer your time to help with adoption outreach.
-              </p>
-              <div className="actions">
-                <button className="primary" onClick={() => set("Volunteer")}>
-                  Volunteer <ArrowRight size={20} />
-                </button>
-                <button className="link" onClick={() => set("Foster")}>
-                  Apply to foster <ArrowUpRight size={20} />
-                </button>
-              </div>
-              <small>These demo forms don’t reach a rescue team.</small>
-            </>
-          ) : (
-            <a className="primary" href="/animal-police">
-              Get involved <ArrowRight />
-            </a>
-          )}
+
+          <p>
+            Offer a temporary home while a dog waits for a family, or volunteer
+            your time to help with adoption outreach.
+          </p>
+          <div className="actions">
+            <button className="primary" onClick={() => set("Volunteer")}>
+              Volunteer <ArrowRight size={20} />
+            </button>
+            <button className="link" onClick={() => set("Foster")}>
+              Apply to foster <ArrowUpRight size={20} />
+            </button>
+          </div>
+          <small>These demo forms don’t reach a rescue team.</small>
         </div>
       </div>
       {kind && <Interest kind={kind} close={() => set("")} />}
@@ -462,14 +368,16 @@ function Steps() {
     </section>
   );
 }
-function PageMotion({ children, ready }) {
+function PageMotion({ children, ready, paused, featured }) {
   const node = useRef();
   useLayoutEffect(() => {
+    if (paused) return;
     const mm = gsap.matchMedia();
     mm.add(
       "(prefers-reduced-motion: no-preference)",
       () => {
         const root = node.current;
+        if (!route) animateChapters(root);
         root
           .querySelectorAll(".mug, .pan, .profilePhoto")
           .forEach((panel, i) => {
@@ -509,7 +417,7 @@ function PageMotion({ children, ready }) {
       if (node.current) ScrollTrigger.refresh();
     });
     return () => mm.revert();
-  }, [ready]);
+  }, [ready, paused, featured]);
   return (
     <main id="main" ref={node}>
       {children}
@@ -518,6 +426,8 @@ function PageMotion({ children, ready }) {
 }
 export default function Site() {
   const state = useDogs();
+  const [paused, pause] = useState(false);
+  const items = useFeatured(!route);
   const service = services.find(([slug]) => route === "/" + slug);
   const title = links.find(([to]) => to === route)?.[1] || "Saved dogs";
   useLayoutEffect(() => {
@@ -528,10 +438,13 @@ export default function Site() {
   }, [title]);
   const page = !route ? (
     <>
-      <Hero />
+      <Hero paused={paused} pause={pause} />
+      <Intro Portrait={Portrait} />
       <Dogs state={state} home />
-      <Cause />
-      <Services />
+      <Match dogs={state.dogs} />
+      <Showcases services={services} Portrait={Portrait} />
+      <QuickShop items={items} />
+      <Contact />
     </>
   ) : route === "/adopt" || route === "/saved" ? (
     <Dogs state={state} onlySaved={route === "/saved"} />
@@ -542,27 +455,45 @@ export default function Site() {
   ) : route === "/how-it-works" ? (
     <Steps />
   ) : route === "/animal-police" ? (
-    <Cause page />
+    <Cause />
+  ) : route === "/contact" ? (
+    <Contact page />
   ) : service ? (
     <Service service={service} />
   ) : (
     <a href="/">Return home</a>
   );
   return (
-    <div className="portal">
-      <Navigation count={state.hearts.length} />
-      <PageMotion ready={state.loading}>{page}</PageMotion>
+    <div
+      className={
+        !route
+          ? paused
+            ? "portal journey paused"
+            : "portal journey"
+          : "portal"
+      }
+    >
+      <Navigation state={state} home={!route} links={links} />
+      <PageMotion ready={state.loading} paused={paused} featured={items.length}>
+        {page}
+      </PageMotion>
       <footer>
         <div className="container">
           <Logo />
           <div className="footLinks">
-            {links.map(([to, name]) => (
-              <a key={to} href={to}>
-                {name}
-              </a>
-            ))}
+            {links
+              .filter(([to]) => to !== "/animal-police")
+              .map(([to, name]) => (
+                <a key={to} href={to}>
+                  {name}
+                </a>
+              ))}
             <a href="/admin">Staff login</a>
           </div>
+          <a href="/animal-police" className="separateCause">
+            Animal Police <ArrowUpRight size={18} />{" "}
+            <small>Independent initiative</small>
+          </a>
         </div>
       </footer>
     </div>

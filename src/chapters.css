@@ -1,0 +1,876 @@
+.chapter {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+.match {
+  background: linear-gradient(180deg, var(--color-paper), #b6f2e4 32%, #95dabf);
+}
+.matchGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding-block: clamp(70px, 7vw, 126px);
+  gap: 6%;
+}
+.chapterWords {
+  position: relative;
+  min-width: 0;
+}
+.chapterWords p {
+  line-height: 1.4;
+  font-size: clamp(19px, 1.65vw, 26px);
+  max-width: 24em;
+  margin: 24px 0 28px;
+  font-weight: 550;
+  text-wrap: pretty;
+}
+.chapterWords .primary {
+  min-height: 54px;
+}
+.match .chapterWords {
+  padding-left: 4%;
+}
+.match h2,
+.quickShop h2 {
+  font-size: clamp(58px, 6.9vw, 116px);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.rhythms {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.rhythms button,
+.matchSwitch {
+  border-radius: 99px;
+}
+.rhythms button {
+  border: 2px solid var(--color-ink);
+  padding: 0 18px;
+  min-height: 50px;
+  font-size: 17px;
+}
+.rhythms button:hover {
+  background: var(--color-paper);
+}
+.rhythms button[aria-pressed="true"] {
+  color: var(--color-paper);
+  background: var(--color-ink);
+}
+.match .link {
+  font-weight: 750;
+  min-height: 44px;
+}
+.matchDeck {
+  display: grid;
+  justify-items: center;
+  position: relative;
+  padding-bottom: 70px;
+}
+.dogStack {
+  position: relative;
+  width: min(78%, 450px);
+  isolation: isolate;
+  transform: rotate(5deg);
+}
+.dogStack:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  background: var(--bath);
+  transform: rotate(-13deg);
+  z-index: -1;
+}
+.matchPhoto {
+  display: block;
+  background: var(--color-paper);
+  border-radius: 28px;
+  padding: 15px 15px 22px;
+  animation: turnPhoto 0.32s ease-out;
+}
+@keyframes turnPhoto {
+  from {
+    transform: translateY(12px) rotate(-6deg);
+  }
+}
+.matchPhoto img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 17px;
+}
+.matchPhoto span,
+.pick span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 14px 4px 4px;
+  line-height: 1.15;
+}
+.matchPhoto strong {
+  font: 400 clamp(25px, 2.3vw, 41px)/1.18 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.matchPhoto small {
+  font-size: 16px;
+  margin-inline: 4px;
+  overflow-wrap: anywhere;
+}
+.matchPhoto svg,
+.pick svg {
+  flex: none;
+}
+.matchHeart {
+  position: absolute;
+  top: -8%;
+  right: -9%;
+  transform: rotate(14deg);
+  width: 26%;
+  height: auto;
+  z-index: 1;
+  color: var(--pink);
+  stroke: var(--color-paper);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+.matchSwitch {
+  position: absolute;
+  bottom: -16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--color-paper);
+  padding: 5px;
+  font-weight: 700;
+}
+.matchSwitch button {
+  border: none;
+}
+.chapterLayout {
+  min-height: clamp(530px, 86svh, 65vw);
+  display: flex;
+  align-items: center;
+  padding-block: 7vw;
+}
+.chapterLayout .chapterWords {
+  width: var(--copy);
+}
+.chapterLayout h2 {
+  font-size: clamp(68px, 8.8vw, 150px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.chapterLayout h2 span {
+  display: block;
+  font-size: clamp(29px, 3.05vw, 54px);
+  letter-spacing: -0.025em;
+  margin-bottom: 4px;
+}
+.boarding .chapterLayout h2 {
+  font-size: clamp(52px, 7.45vw, 130px);
+}
+.chapterLayout p {
+  max-width: 18em;
+}
+.quickShop {
+  padding-block: clamp(60px, 6.8vw, 120px);
+  background: var(--color-paper);
+}
+.quickShop p {
+  max-width: none;
+  margin-bottom: 8px;
+}
+.quickShop .doggrid {
+  margin-top: 44px;
+}
+.pick {
+  display: block;
+}
+.pickPicture {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1;
+}
+.pickPicture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius);
+  transition: scale 0.35s var(--ease-out);
+}
+.pickPicture .cutout {
+  position: absolute;
+  right: -2%;
+  bottom: -5%;
+  width: 43%;
+  height: 43%;
+  border-radius: 50%;
+  border: 5px solid var(--color-paper);
+  rotate: 9deg;
+}
+.pick:is(:hover, :focus-visible) .cutout {
+  scale: 1.35;
+}
+.pick span {
+  font-size: clamp(17px, 1.55vw, 26px);
+  font-weight: 800;
+  margin: 26px 0 6px;
+  overflow-wrap: anywhere;
+}
+.pick strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .chapterLayout {
+    min-height: clamp(470px, 66svh, 60vw);
+  }
+  .rhythms button {
+    font-size: 15px;
+    padding-inline: 12px;
+  }
+  .matchPhoto small {
+    font-size: 14px;
+  }
+  .chapterLayout p {
+    font-size: 18px;
+  }
+  .chapterLayout .primary {
+    font-size: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .matchGrid {
+    display: block;
+    padding-block: 44px 56px;
+  }
+  .match .chapterWords {
+    padding: 0;
+    text-align: center;
+  }
+  .match h2,
+  .quickShop h2 {
+    font-size: clamp(39px, 11vw, 67px);
+  }
+  .match h2 br {
+    display: none;
+  }
+  .chapterWords p {
+    font-size: 18px;
+    margin: 16px auto 20px;
+    max-width: 22em;
+  }
+  .rhythms {
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .rhythms button {
+    min-height: 44px;
+    font-size: 15px;
+    padding: 0 13px;
+  }
+  .matchPhoto small {
+    display: block;
+    font-size: clamp(12px, 3.45vw, 15px);
+  }
+  .matchDeck {
+    margin-top: 40px;
+    padding-bottom: 58px;
+  }
+  .dogStack {
+    width: min(72%, 340px);
+  }
+  .matchPhoto {
+    padding: 10px 10px 15px;
+    border-radius: 22px;
+  }
+  .matchPhoto span {
+    margin-top: 10px;
+  }
+  .matchPhoto strong {
+    font-size: 23px;
+  }
+  .chapterFrame {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .chapterLayout {
+    min-height: auto;
+    padding-block: 45px 14px;
+    text-align: center;
+  }
+  .chapterLayout .chapterWords {
+    width: 100%;
+  }
+  .chapterLayout h2,
+  .boarding .chapterLayout h2 {
+    font-size: clamp(59px, 16.5vw, 88px);
+  }
+  .chapterLayout h2 span {
+    font-size: 25px;
+  }
+  .chapterLayout p {
+    max-width: 20em;
+    text-wrap: balance;
+  }
+  .chapterWords .primary {
+    font-size: 16px;
+    min-height: 48px;
+  }
+  .quickShop .row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
+  .quickShop p {
+    margin-inline: 0;
+  }
+  .quickShop .doggrid {
+    row-gap: 26px;
+    margin-top: 26px;
+  }
+  .pickPicture .cutout {
+    border-width: 3px;
+  }
+  .pickPicture img {
+    border-radius: 17px;
+  }
+  .pick span {
+    font-size: 16px;
+    margin-top: 17px;
+    gap: 2px;
+  }
+  .pick span svg {
+    width: 16px;
+  }
+  .pick strong {
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .quickShop h2 {
+    font-size: 36px;
+  }
+  .matchPhoto small {
+    font-size: 13px;
+  }
+  .matchPhoto strong {
+    font-size: 21px;
+  }
+}
+
+.logo.brand {
+  display: block;
+  line-height: 1;
+  padding: 0;
+  width: 102px;
+  flex: none;
+  mix-blend-mode: multiply;
+}
+.mast .top {
+  background: var(--color-paper);
+}
+.logo.brand img {
+  width: 100%;
+  height: auto;
+}
+footer .logo.brand {
+  width: 138px;
+}
+.portalNav .top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  height: 84px;
+}
+.portalNav .logo.brand {
+  margin: 0;
+}
+.portalNav .tools {
+  justify-self: end;
+  gap: 18px;
+}
+.portalNav .icon {
+  gap: 3px;
+}
+.portalNav .requestLink {
+  font-size: 16px;
+  min-height: 46px;
+}
+.openMenu {
+  justify-self: start;
+  font-size: 18px;
+  gap: 12px;
+  min-width: 44px;
+}
+.openMenu svg {
+  width: 30px;
+  height: 30px;
+}
+.portalNav .requestLink span:nth-child(2) {
+  display: none;
+}
+.portalLinks a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 650;
+}
+.portalLinks a:hover {
+  text-decoration: underline;
+}
+.portalLinks svg {
+  width: 18px;
+}
+.portalLinks .separateCause {
+  font-size: 16px;
+  margin: 12px 0 0;
+}
+.journey footer,
+.portal:has(.contact) footer {
+  background: #ffe2d3;
+}
+.journey .sniff {
+  background:
+    radial-gradient(ellipse at 80% 42%, #ff9d39, transparent 54%),
+    linear-gradient(to bottom, #ffce29 20%, #ffcb2d 66%, #ffe3a8);
+}
+.journey .sniff:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 15%;
+  background: linear-gradient(transparent, #ffe3a8);
+  pointer-events: none;
+}
+.journey .bands {
+  filter: blur(13px);
+  opacity: 0.75;
+}
+.journey .pauseMotion {
+  z-index: 4;
+}
+.intro {
+  background: linear-gradient(#ffe3a8, #ffd7c4 42%, var(--color-paper));
+}
+.intro > .container {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 6%;
+  padding-block: clamp(76px, 9vw, 155px);
+}
+.intro h2 {
+  font-size: clamp(45px, 5.2vw, 88px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.intro h2 em {
+  color: #af3440;
+  font-style: normal;
+}
+.intro p {
+  font-size: clamp(18px, 1.45vw, 23px);
+  max-width: 30em;
+  margin: 20px 0;
+}
+.intro .actions {
+  margin-top: 28px;
+}
+.dream {
+  position: relative;
+  transform: rotate(-12deg);
+}
+.dream picture {
+  display: block;
+  mask-image: radial-gradient(ellipse 62% 65%, black 72%, transparent);
+  width: 100%;
+}
+.dream img {
+  width: 100%;
+  aspect-ratio: 977/650;
+  mask-image:
+    linear-gradient(to right, transparent, black 4%, black 96%, transparent),
+    linear-gradient(transparent, black 12%, black 87%, transparent);
+  mask-composite: intersect;
+}
+.snores {
+  font: 400 clamp(32px, 4vw, 68px)/0.9 var(--font-display);
+  display: flex;
+  position: absolute;
+  left: 0;
+  top: 2%;
+  transform: rotate(-14deg);
+}
+.snores span:nth-child(2) {
+  translate: 0 -42%;
+  scale: 0.78;
+}
+.snores span:nth-child(3) {
+  translate: -28% -80%;
+  scale: 0.6;
+}
+.journey .directory {
+  padding-block: 30px 60px;
+}
+.careChapter {
+  --art: 59%;
+  --copy: 44%;
+  --fade: clamp(125px, 20svh, 270px);
+  background: linear-gradient(
+    var(--paper) 0 calc(100% - var(--fade)),
+    var(--next)
+  );
+  padding-bottom: var(--fade);
+}
+.careChapter.clinic {
+  --paper: #95dabf;
+  --next: #d3ade5;
+}
+.careChapter.spa {
+  --paper: #d3ade5;
+  --next: #ff9ab4;
+}
+.careChapter.cafe {
+  --paper: #ff9ab4;
+  --next: #ffad62;
+}
+.careChapter.boarding {
+  --paper: #ffad62;
+  --next: var(--color-paper);
+}
+.chapterFrame {
+  width: 100%;
+  position: relative;
+  isolation: isolate;
+}
+.chapterArt {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--art);
+  z-index: -1;
+}
+.chapterArt picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: clip;
+  mask-image:
+    linear-gradient(to right, transparent, black 22%),
+    linear-gradient(transparent, black 15%, black 78%, transparent);
+  mask-composite: intersect;
+}
+.chapterArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reverse .chapterLayout {
+  justify-content: flex-end;
+}
+.reverse .chapterArt {
+  left: 0;
+  right: auto;
+}
+.reverse .chapterArt picture {
+  mask-image:
+    linear-gradient(to left, transparent, black 22%),
+    linear-gradient(transparent, black 15%, black 78%, transparent);
+}
+@media (min-width: 761px) {
+  .reverse .chapterWords {
+    padding-left: 2.4%;
+  }
+}
+.pulse,
+.aroma,
+.suds,
+.night {
+  position: absolute;
+  color: var(--color-paper);
+  pointer-events: none;
+}
+.pulse {
+  width: 28%;
+  right: 4%;
+  top: 21%;
+  rotate: 12deg;
+}
+.pulse path,
+.aroma path {
+  stroke-dasharray: 1;
+}
+.aroma {
+  color: var(--color-paper);
+  width: 14%;
+  right: 8%;
+  top: 24%;
+  rotate: 14deg;
+}
+.night {
+  left: 5%;
+  top: 18%;
+  width: 18%;
+  color: #fff3b1;
+  aspect-ratio: 1;
+}
+.night svg {
+  position: absolute;
+  width: 65%;
+  height: auto;
+  rotate: -32deg;
+}
+.night svg:nth-child(2) {
+  left: 76%;
+  width: 30%;
+  top: 15%;
+}
+.night svg:nth-child(3) {
+  left: 23%;
+  width: 22%;
+  top: 85%;
+}
+.night svg:nth-child(4) {
+  left: 80%;
+  width: 15%;
+  top: 62%;
+}
+.suds {
+  inset: 0;
+  overflow: clip;
+}
+.suds i {
+  position: absolute;
+  width: 10%;
+  top: 48%;
+  left: 10%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 20%, #ffffffeb 4%, transparent 10%),
+    radial-gradient(transparent 50%, #fff6 65%, white);
+  border: 1px solid #fffb;
+}
+.suds i:nth-child(2) {
+  left: 19%;
+  width: 4%;
+  top: 53%;
+}
+.suds i:nth-child(3) {
+  left: 5%;
+  width: 6%;
+  top: 58%;
+}
+.suds i:nth-child(4) {
+  left: 74%;
+  width: 4%;
+  top: 42%;
+}
+.suds i:nth-child(5) {
+  left: 74%;
+  width: 15%;
+  top: 55%;
+}
+.suds i:nth-child(6) {
+  left: 65%;
+  width: 7%;
+  top: 40%;
+}
+.suds i:nth-child(7) {
+  left: 12%;
+  width: 13%;
+  top: 70%;
+}
+.suds i:nth-child(8) {
+  left: 62%;
+  width: 4%;
+  top: 63%;
+}
+.contact {
+  background: linear-gradient(var(--color-paper), #ffe2d3);
+}
+.contact .chapterWords {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-block: 64px;
+}
+.contact p {
+  font-size: 20px;
+  margin: 20px 0 0;
+}
+.contact .link {
+  min-height: 48px;
+}
+.panelBody form select {
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 660px) {
+  .journey:not(.paused) .careChapter {
+    padding-bottom: 0;
+    --fade: 30svh;
+  }
+  .journey:not(.paused) .careChapter::after {
+    content: "";
+    display: block;
+    height: 35svh;
+  }
+  .journey:not(.paused) .chapterFrame {
+    position: sticky;
+    top: min(84px, 14svh);
+  }
+}
+@media (max-width: 760px) {
+  .portalNav .top {
+    height: 68px;
+  }
+  .logo.brand,
+  .portalNav .logo.brand {
+    width: 86px;
+  }
+  .openMenu {
+    justify-content: flex-start;
+  }
+  .openMenu span,
+  .portalNav .requestLink span:first-child,
+  .portalNav .requestLink svg {
+    display: none;
+  }
+  .portalNav .requestLink span:nth-child(2) {
+    display: inline;
+  }
+  .portalNav .requestLink {
+    font-size: 15px;
+    padding: 0 14px;
+    min-height: 42px;
+  }
+  .portalNav .tools {
+    gap: 8px;
+  }
+  .portalNav .tools .icon {
+    width: 38px;
+    font-size: 13px;
+  }
+  .portalNav .tools .icon svg {
+    flex-shrink: 0;
+    width: 20px;
+  }
+  .journey .bands {
+    filter: blur(9px);
+  }
+  .intro > .container {
+    display: flex;
+    flex-direction: column;
+    padding-block: 24px 48px;
+    gap: 20px;
+    text-align: center;
+  }
+  .intro h2 {
+    font-size: clamp(39px, 10vw, 58px);
+  }
+  .intro h2 br:first-child {
+    display: none;
+  }
+  .intro p {
+    margin: 16px auto;
+    line-height: 1.42;
+  }
+  .intro .actions {
+    margin-top: 20px;
+  }
+  .dream {
+    width: min(56%, 248px);
+    transform: rotate(18deg);
+  }
+  .dream img {
+    aspect-ratio: 558/1024;
+  }
+  .snores {
+    top: 68%;
+    left: 103%;
+    font-size: 40px;
+    transform: rotate(-28deg);
+  }
+  .chapterFrame {
+    flex-direction: column;
+  }
+  .chapterArt {
+    position: relative;
+    width: 100%;
+    height: clamp(300px, 51svh, 115vw);
+  }
+  .careChapter .chapterArt picture {
+    mask-image: linear-gradient(transparent, black 14%, black 80%, transparent);
+  }
+  .chapterArt img {
+    object-position: center 36%;
+  }
+  .chapterLayout {
+    padding-block: 0 18px;
+  }
+  .chapterLayout p {
+    margin-top: 12px;
+  }
+  .chapterLayout h2 span {
+    font-size: 22px;
+  }
+  .journey:not(.paused) .chapterFrame {
+    top: 68px;
+  }
+  .chapterLayout .chapterWords {
+    max-width: 100%;
+  }
+  .pulse {
+    top: 15%;
+    right: 3%;
+    width: 24%;
+  }
+  .journey .directory {
+    padding-bottom: 24px;
+  }
+  .contact .chapterWords {
+    padding-block: 35px;
+  }
+  .contact p {
+    font-size: 18px;
+  }
+  .contact .actions {
+    gap: 13px;
+    justify-content: flex-start;
+  }
+  .contact .actions .primary {
+    padding-inline: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .portalNav .tools {
+    gap: 1px;
+  }
+  .portalNav .logo.brand {
+    width: 75px;
+  }
+  .portalNav .requestLink {
+    padding-inline: 9px;
+  }
+  .admin .logo.brand {
+    width: 76px;
+  }
+  .contact .actions {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .careChapter {
+    --fade: 15svh;
+  }
+}

@@ -238,6 +238,7 @@ export default function Intake({ data, tab, refresh }) {
               "All",
               "Adopt",
               "Volunteer",
+              "Contact",
               "Foster",
               "Clinic",
               "Spa",

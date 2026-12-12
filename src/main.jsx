@@ -4,6 +4,7 @@ import "@fontsource/bagel-fat-one/latin-400.css";
 import "@fontsource-variable/figtree";
 import "./style.css";
 import "./site.css";
+import "./chapters.css";
 const path = location.pathname.replace(/\/$/, "");
 const shop =
   ["/shop", "/merchandise"].includes(path) ||

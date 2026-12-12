@@ -170,7 +170,7 @@ test("service dates, boarding checkout and welfare requests", async () => {
       kind,
     );
   }
-  for (const kind of ["Foster", "Volunteer"])
+  for (const kind of ["Foster", "Volunteer", "Contact"])
     assert.equal(
       (await call("applications", request(kind))).status,
       "Received",

@@ -1,11 +1,12 @@
 # Campaign artwork
 
-The demo uses original photoreal imagery generated with the built-in ImageGen tool. No board artwork is redistributed. The public assets are WebP derivatives. Full prompts below let the team recreate the direction. Replace product images with approved photos and confirm measurements before launch.
+The dog and product imagery is generated with ImageGen. The gold logo in `public/ohh-my-dog.jpg` is the existing brand artwork taken from [the device mark in application 3840405](https://www.quickcompany.in/trademarks/3840405-ohh-my-dog-a-roof-for-woof-wags-wonders). The trademark belongs to its owner. Confirm the current master with the operator before printing or launching. No board artwork is redistributed. The public assets are WebP derivatives. Full prompts below let the team recreate the direction. Replace product images with approved photos and confirm measurements before launch.
 
 | Files under public | Use |
 | --- | --- |
 | retro, lilac, mint, sun | Campaign panels, approximately 1922 × 818 px. Leave the left side open. Each has a separate -mobile.webp portrait at 551 × 691 px. Update the nose position variables in src/style.css if the composition changes. |
 | chutney, chutney-mobile | Transparent desktop cutout at 1254 × 1254 and a separate close phone portrait at 850 × 1062. The background, lettering, curves and animated stars live in the site. Adjust the nose button in src/site.css. |
+| dream, dream-mobile | Separate horizontal and vertical transparent portraits for the introduction. Keep enough room for the paws, ears and animated sleep lettering. |
 | biscuit, chutney-card, ladoo, pepper | Square dog portraits. Toto and Mango reuse walk and sock. Replace the demo dogs in the staff panel with approved, accurate photos for real listings. |
 | clinic, spa, cafe, boarding | Each has a 783 × 486 landscape and 551 × 691 phone portrait. Use the -mobile.webp suffix. |
 | animal-police | 1400 × 788 street portrait and separate 850 × 1062 phone picture. |
@@ -86,3 +87,7 @@ Wide landscape 16:9 photograph. Professional heartwarming animal welfare editori
 ### causePhone
 
 Portrait orientation 4:5 beautiful editorial cover photo. A very expressive small young black-and-tan Indian street dog with adorable eyebrows and big brown eyes, sitting on a street in a Mumbai neighborhood against a softly blurred turquoise wall with coral pink painted block stripes. Warm afternoon light. Puppy is looking straight up into the camera and raising one paw, optimistic smile, soft rim lighting on big ears. Photograph from right above with a slight fisheye lens perspective. Real dog and detailed fur. No humans, no text.
+
+### Sleeping puppy
+
+Photoreal studio photograph ASSETS on one TRANSPARENT canvas, wide 3:2 landscape aspect ratio. Include TWO separate isolated cutouts of the SAME very very young buttercream golden retriever puppy blissfully asleep with eyes closed and belly up. Place one horizontal pose entirely in the LEFT 58% of the canvas and one vertical pose entirely in the RIGHT 38% of the canvas. Include transparent space separating them, do NOT let them touch, no panels or lines. These are two alternate art-directed photographs for a premium dog adoption site. On the LEFT a wide horizontal full body photo as seen from overhead, puppy lying on its back with head facing us at the left side and floppy ears splayed, adorably ridiculous nap pose, four curled soft paws up, big black paw pads, white soft belly, hind paws tucked and relaxed, peaceful, a little pink tongue tip out, oversized dark nose. On the RIGHT a VERTICAL portrait of the same individual puppy with a different pose, curled paws near face on back, a closeup view from above with puppy head upside down at bottom facing camera, black toe beans and paws visible above head, tightly framed. Premium, detailed, soft plush golden fur with fine whiskers, studio softbox photography. True realistic visible anatomy. No people. No beds, no text, no accessories, no shadows, no toys or blankets. Clear transparent background only.
