@@ -1,0 +1,45 @@
+# Working on Boop!
+
+## Purpose and experience
+
+Boop is a mobile-first, dog-only gear shop. The client likes weird dog behaviour, expressive close-up portraits and unusual colours. The first screen pairs a photoreal dog with a retro poster. Category photos get close to the lens. In Caught in the act, a squat leads to poop bags, a lifted leg to a lead, a stolen sock to a tug and a belly-up nap to a bed. Keep the humour in browsing and use plain, precise language for money, order status and staff controls.
+
+Preserve the established storefront on maintenance tasks. Aryan requests Hallmark for new websites from scratch. Use it for changes to this existing site only if explicitly asked. Keep the four collections, phone composition, keyboard focus indicators, manual carousel controls, reduced-motion support and usable touch targets. Use original or licensed pictures. Keep private briefs, recordings, personal paths and invitation URLs out of this public repository.
+
+## Map
+
+| File | Responsibility |
+| --- | --- |
+| `src/main.jsx` | Storefront entry and lazy staff route at /admin |
+| `src/Home.jsx` | Masthead, shipping message, categories, swipeable dog portraits and nose interaction |
+| `src/Store.jsx` | Catalogue, recommendations, search, product links, local bag and wishlist, checkout and tracking |
+| `src/Admin.jsx` | Login, metrics, product drafts, uploads and order processing |
+| `src/common.jsx` | Dialog, field, API client, browser storage, INR formatting and order views |
+| `src/tokens.css`, `src/base.css`, `src/style.css` | Palette, fonts, spacing, accessibility and components |
+| `server/index.js` | Express, headers, static files, Vite middleware in development |
+| `server/db.js`, `server/seed.js` | SQLite schema, synchronous transactions, password hashing, first-run inventory |
+| `server/api.js` | Public and authenticated endpoints, validation, uploads and state transitions |
+| `server/admin.js` | Local operator CLI for provisioning, resetting and removing staff |
+| `test/` | Node API tests and an isolated browser journey |
+
+## Workflow
+
+Read README.md first. Use Node 24.15+, npm ci and npm run dev. Restart after backend changes. Never run account resets against a shared store for testing. Set DATA_DIR to a disposable private directory outside the checkout for manual tests. The automated tests create their own temporary directories.
+
+- Run `npm test`, `npm run build` and, with CHROME_PATH configured, `npm run test:browser`. Check the bag and dialogs at 320, 375, 768 and 1440 CSS pixels. Refresh docs previews after visual changes.
+- Keep the lockfile. Do not commit data, uploads, environment files, generated credentials, order exports or dependency folders. Inspect the staged diff and file list before publishing.
+- Product changes normally go through staff tools. Seed data applies once per database. Schema changes need an explicit migration and a backup plan. Never delete a working database to force reseeding.
+- For a collection change update categories in Home, validation in the API, the matching lowercase image in public, demo products, recommendations and tests together. The campaign and behaviour photos live separately from editable item images.
+- Money uses whole INR. Keep shipping and checkout copy consistent with server pricing and tests. If adding fractional amounts migrate all persisted and displayed values together.
+
+## Data flow and invariants
+
+The same origin serves GET /api/products, POST /api/orders, POST /api/track and POST /api/cancel. POST /api/login issues a random HttpOnly eight-hour session cookie. Staff endpoints under /api/admin require a valid session. All POST requests use the X-Boop header. Keep API calls same-origin. The dashboard fetches one snapshot of all products and orders on refresh. Plan pagination before supporting high volumes.
+
+The browser sends item IDs, quantities, expected prices and a retry UUID. The server validates stock and prices inside one immediate transaction, snapshots line items, computes shipping and deducts inventory. A matching retry returns the original order. Keep writes atomic. Never trust a total or admin flag supplied by a browser. A sale or cancellation increments the product version. Staff saves must continue rejecting stale versions. Never await inside the synchronous transaction helper.
+
+Valid transitions are Placed → Packed → Shipped → Delivered. Placed and Packed may move to Cancelled exactly once. Customers can only cancel Placed orders. Public tracking requires both email and the random order reference and omits the delivery address. Preserve the order snapshot when changing the catalogue.
+
+Guest bag, wishlist, last order reference, retry fingerprint and per-user product drafts use browser storage. Orders and inventory live on the server. Drafts are local to that browser and may remain after logout. Use individual browser profiles on shared devices. Uploaded product pictures are public and re-encoded as WebP. Never use customer data or private documents as product media.
+
+Production integrations, including verified payments and courier updates, are pending. Never mark a payment successful from a browser redirect alone. See README.md for deployment constraints.
