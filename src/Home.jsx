@@ -12,8 +12,8 @@ import {
 export const categories = ["Walk", "Play", "Dine", "Rest"];
 export function Logo() {
   return (
-    <a className="logo" href="/" aria-label="Boop home">
-      boop<span>!</span>
+    <a className="logo brand" href="/" aria-label="Ohh My Dog India">
+      Ohh My Dog
     </a>
   );
 }
@@ -25,6 +25,7 @@ export function Header({ open, count, saved = 0, shop }) {
         Skip to content
       </a>
       <aside className="promo">
+        <strong>Merchandise</strong>
         <Truck size={20} /> Free shipping on orders of ₹1,499 and up
       </aside>
       <header className="mast">
@@ -64,7 +65,7 @@ export function Header({ open, count, saved = 0, shop }) {
                 </div>
               )}
             </div>
-            <a href="#categories">Categories</a>
+            <a href="/adopt">Adopt a dog</a>
             <a href="#antics">Caught in the act</a>
             <button onClick={() => open("Track order")}>Track order</button>
           </nav>
@@ -153,7 +154,13 @@ export function Hero({ shop }) {
     >
       <div className="poster">
         <div className="photo" key={photo}>
-          <img src={"/" + photo + ".webp"} alt={alt} fetchPriority="high" />
+          <picture>
+            <source
+              media="(max-width:760px)"
+              srcSet={"/" + photo + "-mobile.webp"}
+            />
+            <img src={"/" + photo + ".webp"} alt={alt} fetchPriority="high" />
+          </picture>
           <button
             className="nose"
             title="Boop my nose!"

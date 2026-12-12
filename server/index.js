@@ -41,13 +41,29 @@ if (process.argv.includes("--dev")) {
   app.use(vite.middlewares);
 } else {
   app.use(express.static("dist"));
-  app.get(["/admin", "/"], (_, res) =>
-    res.sendFile(resolve("dist/index.html")),
+  app.get(
+    [
+      "/admin",
+      "/",
+      "/shop",
+      "/adopt",
+      "/adopt/:id",
+      "/how-it-works",
+      "/merchandise",
+      "/clinic",
+      "/spa",
+      "/cafe",
+      "/boarding",
+      "/animal-police",
+      "/applications",
+      "/saved",
+    ],
+    (_, res) => res.sendFile(resolve("dist/index.html")),
   );
 }
 app.use((err, req, res, next) => res.sendStatus(err.status || 500));
 const port = Number(process.env.PORT || 4173);
 const host = process.env.HOST || "127.0.0.1";
 app.listen(port, host, () =>
-  console.log("Boop is running at http://" + host + ":" + port),
+  console.log("Ohh My Dog India is running at http://" + host + ":" + port),
 );

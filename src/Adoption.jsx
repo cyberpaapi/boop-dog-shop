@@ -1,0 +1,442 @@
+import React, { useState, useEffect, useRef } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Heart,
+  MapPin,
+  ChevronLeft,
+  Check,
+  Copy,
+} from "lucide-react";
+import { api, Dialog, Field, remember, saved } from "./common";
+
+export function age(months) {
+  const years = Math.floor(months / 12);
+  return years
+    ? years + " year" + (years === 1 ? "" : "s")
+    : months + " month" + (months === 1 ? "" : "s");
+}
+export function Interest({ dog, kind = "Adopt", close }) {
+  const [result, set] = useState(null),
+    [busy, wait] = useState(false),
+    [error, report] = useState(""),
+    [copied, copy] = useState(false);
+  const request = useRef(crypto.randomUUID());
+  const service = ["Clinic", "Spa", "Cafe", "Boarding"].includes(kind);
+  const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+  const title = dog ? "Adopt " + dog.name : service ? kind + " enquiry" : kind;
+  async function submit(e) {
+    e.preventDefault();
+    if (busy) return;
+    const data = Object.fromEntries(new FormData(e.currentTarget));
+    wait(true);
+    report("");
+    try {
+      const row = await api("applications", {
+        ...data,
+        kind,
+        dog: dog?.id,
+        consent: !!data.consent,
+        request: request.current,
+      });
+      set(row);
+      remember("application", row.id);
+    } catch (err) {
+      report(err.message);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <Dialog
+      title={result ? "Request saved" : title}
+      close={() => !busy && close()}
+    >
+      {result ? (
+        <div className="stack">
+          <p>
+            Keep this reference and the email you used to track your request.
+          </p>
+          <strong className="notice">{result.id}</strong>
+          <button
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(result.id);
+                copy(true);
+              } catch {
+                report("Select and copy the reference above.");
+              }
+            }}
+          >
+            {copied ? <Check /> : <Copy />}
+            {copied ? "Copied" : "Copy reference"}
+          </button>
+          <p>
+            This is a demo. No real {service ? "booking" : "placement"} has been
+            made.
+          </p>
+          <a className="primary" href="/applications">
+            Track request
+          </a>
+        </div>
+      ) : (
+        <form className="stack" onSubmit={submit}>
+          <p className="notice">
+            Demo form. Use sample details only.{" "}
+            {service
+              ? "This is a request for availability."
+              : "The team reviews each request."}
+          </p>
+          <Field
+            label="Your name"
+            name="name"
+            maxLength={80}
+            autoComplete="name"
+          />
+          <Field
+            label="Email"
+            name="email"
+            type="email"
+            maxLength={180}
+            autoComplete="email"
+          />
+          <Field
+            label="City"
+            name="city"
+            maxLength={50}
+            autoComplete="address-level2"
+          />
+          {service && (
+            <Field
+              label={kind === "Boarding" ? "Check-in date" : "Preferred date"}
+              type="date"
+              name="date"
+              min={today}
+            />
+          )}
+          {kind === "Boarding" && (
+            <Field
+              label="Check-out date"
+              type="date"
+              name="until"
+              min={today}
+            />
+          )}
+          <label>
+            {dog
+              ? "What would a day with " + dog.name + " look like?"
+              : {
+                  Cafe: "Party size, number of dogs and preferred time",
+                  Clinic:
+                    "Dog’s name and preferred time. Leave medical details out.",
+                  Spa: "Dog’s size, coat and grooming needs",
+                  Boarding: "Tell us about your dog’s daily routine",
+                  Volunteer: "What can you help with and when?",
+                  Foster: "Tell us about your home and availability",
+                }[kind]}
+            <textarea
+              name="message"
+              required
+              minLength={10}
+              maxLength={1200}
+              placeholder="At least 10 characters"
+            />
+          </label>
+          <label className="check">
+            <input type="checkbox" name="consent" required />I agree to have
+            this request saved for staff review.
+          </label>
+          <button className="primary" disabled={busy}>
+            {busy
+              ? "Saving…"
+              : service
+                ? "Request availability"
+                : "Submit application"}
+          </button>
+        </form>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </Dialog>
+  );
+}
+
+export function Tracking() {
+  const [row, set] = useState(null),
+    [error, report] = useState(""),
+    [busy, wait] = useState(false);
+  async function track(e) {
+    e.preventDefault();
+    wait(true);
+    report("");
+    set(null);
+    try {
+      set(
+        await api(
+          "applications/track",
+          Object.fromEntries(new FormData(e.currentTarget)),
+        ),
+      );
+    } catch (err) {
+      report(err.message);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <section className="container trackPage">
+      <div className="stack">
+        <h1>Track a request</h1>
+        <p>
+          For adoption, Animal Police and dog services. For merchandise, use
+          Track order in the <a href="/merchandise">shop</a>.
+        </p>
+        <form className="stack" onSubmit={track}>
+          <Field
+            label="Reference number"
+            name="id"
+            defaultValue={saved("application", "")}
+            maxLength={25}
+          />
+          <Field label="Email" name="email" type="email" />
+          <button className="primary" disabled={busy}>
+            Check status
+          </button>
+        </form>
+        {error && <p role="alert">{error}</p>}
+        {row && (
+          <div className="notice" role="status">
+            <strong>
+              {row.kind === "Adopt" ? "Adoption of " + row.subject : row.kind} •{" "}
+              {row.status}
+            </strong>
+            <p>Updated {new Date(row.updated).toLocaleString("en-IN")}</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function useDogs() {
+  const [dogs, set] = useState([]),
+    [loading, load] = useState(true),
+    [error, report] = useState("");
+  async function refresh() {
+    load(true);
+    report("");
+    try {
+      set(await api("dogs"));
+    } catch (e) {
+      report(e.message);
+    } finally {
+      load(false);
+    }
+  }
+  useEffect(() => {
+    refresh();
+  }, []);
+  const [hearts, update] = useState(() => saved("dogs", []));
+  function toggle(id) {
+    const next = hearts.includes(id)
+      ? hearts.filter((d) => d !== id)
+      : [...hearts, id];
+    update(next);
+    remember("dogs", next);
+  }
+  return { dogs, hearts, toggle, refresh, loading, error };
+}
+function Like({ id, state }) {
+  const liked = state.hearts.includes(id);
+  return (
+    <button
+      className="icon likeDog"
+      aria-pressed={liked}
+      aria-label={liked ? "Remove saved dog" : "Save dog"}
+      onClick={() => state.toggle(id)}
+    >
+      <Heart fill={liked ? "currentColor" : "none"} size={22} />
+    </button>
+  );
+}
+export function Dogs({ state, home = false, onlySaved = false }) {
+  const [query, set] = useState(""),
+    [size, pick] = useState("Any size"),
+    [stage, choose] = useState("Any age");
+  const { dogs, hearts, loading, error } = state;
+  const matches = dogs.filter(
+    (d) =>
+      (!onlySaved || hearts.includes(d.id)) &&
+      (size === "Any size" || d.size === size) &&
+      (stage === "Any age" ||
+        stage ===
+          (d.months < 12 ? "Puppy" : d.months < 84 ? "Adult" : "Senior")) &&
+      [d.name, d.city, d.breed]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.toLowerCase().trim()),
+  );
+  const H = home ? "h2" : "h1";
+  return (
+    <section className="container directory" id="dogs">
+      <div className="row">
+        <H>
+          {onlySaved ? "Saved dogs" : home ? "Meet the pups" : "Adopt a dog"}
+        </H>
+        {home && (
+          <a href="/adopt" className="link">
+            View all dogs <ArrowUpRight size={20} />
+          </a>
+        )}
+      </div>
+      <p className="demo">
+        Demo profiles for exploring adoption. These dogs aren’t listed for real
+        placements.
+      </p>
+      {!home && !onlySaved && (
+        <div className="dogFilters">
+          <input
+            type="search"
+            placeholder="Search by name, city or breed"
+            aria-label="Search dogs"
+            value={query}
+            onChange={(e) => set(e.target.value)}
+          />
+          <select
+            aria-label="Size"
+            value={size}
+            onChange={(e) => pick(e.target.value)}
+          >
+            {["Any size", "Small", "Medium", "Large"].map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Age"
+            value={stage}
+            onChange={(e) => choose(e.target.value)}
+          >
+            {["Any age", "Puppy", "Adult", "Senior"].map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </div>
+      )}
+      {loading ? (
+        <p>Finding the pack…</p>
+      ) : error ? (
+        <p role="alert">
+          {error} <button onClick={state.refresh}>Retry</button>
+        </p>
+      ) : !matches.length ? (
+        <div className="stack">
+          <p>
+            {onlySaved
+              ? "Use the heart on a profile to save it here."
+              : "No matching dogs right now."}
+          </p>
+          {onlySaved ? (
+            <a className="primary" href="/adopt">
+              Meet the pups
+            </a>
+          ) : (
+            <button
+              onClick={() => {
+                set("");
+                pick("Any size");
+                choose("Any age");
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="doggrid">
+          {matches.slice(0, home ? 4 : undefined).map((d) => (
+            <article key={d.id} className="pup">
+              <a href={"/adopt/" + d.id}>
+                <div className="mug">
+                  <img
+                    width="620"
+                    height="620"
+                    src={d.image}
+                    alt={d.name + ", " + d.breed}
+                  />
+                </div>
+                <div className="row">
+                  <h3>{d.name}</h3>
+                  <ArrowUpRight />
+                </div>
+                <span>
+                  {age(d.months)} • {d.sex}
+                </span>
+                <small>
+                  <MapPin size={15} />
+                  {d.city}
+                </small>
+              </a>
+              <Like id={d.id} state={state} />
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+export function Profile({ id, state }) {
+  const [apply, show] = useState(false);
+  const dog = state.dogs.find((d) => d.id === id);
+  useEffect(() => {
+    if (dog) document.title = dog.name + " | Ohh My Dog India";
+  }, [dog]);
+  return (
+    <section className="container profile">
+      <a className="link" href="/adopt">
+        <ChevronLeft size={18} />
+        All dogs
+      </a>
+      {state.loading ? (
+        <p>Loading…</p>
+      ) : !dog ? (
+        <p>{state.error || "This profile isn’t available."}</p>
+      ) : (
+        <div className="duo">
+          <div className="profilePhoto">
+            <img src={dog.image} alt={dog.name} />
+            <Like state={state} id={id} />
+          </div>
+          <div className="stack">
+            <h1>{dog.name}</h1>
+            <strong>
+              {dog.breed} • {dog.city}
+            </strong>
+            <p>{dog.story}</p>
+            <dl>
+              {[
+                ["Age", age(dog.months)],
+                ["Sex", dog.sex],
+                ["Size", dog.size],
+                ["Energy", dog.energy],
+              ].map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <button className="primary" onClick={() => show(true)}>
+              Apply to adopt <ArrowRight />
+            </button>
+            <p className="demo">
+              Demo profile. No real adoption will take place.
+            </p>
+            <a href="/how-it-works" className="link">
+              How adoption works <ArrowUpRight size={18} />
+            </a>
+          </div>
+        </div>
+      )}
+      {apply && <Interest dog={dog} close={() => show(false)} />}
+    </section>
+  );
+}

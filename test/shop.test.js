@@ -93,6 +93,89 @@ test("order progression and courier reference", async () => {
   assert.equal(delivered.tracking, "Parcel 123");
   assert.equal(delivered.status, "Delivered");
 });
+const request = (kind) => ({
+  kind,
+  request: randomUUID(),
+  consent: true,
+  name: "Test",
+  email: customer.email,
+  city: "Mumbai",
+  message: "Fictional details for testing.",
+});
+test("adoption, consent, private status, duplicate retries and staff review", async () => {
+  const body = { ...request("Adopt"), dog: "chutney" };
+  await call("applications", { ...body, consent: false }, "", 400);
+  const [a, b] = await Promise.all([
+    call("applications", body),
+    call("applications", body),
+  ]);
+  assert.equal(a.id, b.id);
+  assert.equal(a.subject, "Chutney");
+  await call("applications", { ...body, name: "Changed" }, "", 409);
+  const info = { id: a.id, email: customer.email };
+  await call(
+    "applications/track",
+    { ...info, email: "other@example.org" },
+    "",
+    404,
+  );
+  const path = "admin/applications/" + a.id;
+  const edit = { status: "In review", previous: "Received" };
+  await call(path, edit, "", 401);
+  await call(path, edit, cookie);
+  await call(path, edit, cookie, 409);
+  const result = await call("applications/track", info);
+  assert.equal(result.status, edit.status);
+  assert.deepEqual(Object.keys(result).sort(), [
+    "created",
+    "id",
+    "kind",
+    "status",
+    "subject",
+    "updated",
+  ]);
+  assert.equal(
+    (await call("admin", undefined, cookie)).applications[0].message,
+    body.message,
+  );
+});
+test("dog visibility, stale edits, placement and profile creation", async () => {
+  const dog = (await call("dogs"))[0];
+  const path = "admin/dogs/" + dog.id;
+  await call(path, dog, "", 401);
+  await call(path, { ...dog, status: "Adopted" }, cookie);
+  await call(path, dog, cookie, 409);
+  assert.ok(!(await call("dogs")).some((d) => d.id === dog.id));
+  await call("applications", { ...request("Adopt"), dog: dog.id }, "", 409);
+  const { id } = await call(
+    "admin/dogs/new",
+    { ...dog, name: "Sunny" },
+    cookie,
+  );
+  assert.equal((await call("dogs")).find((d) => d.id === id).name, "Sunny");
+});
+test("service dates, boarding checkout and welfare requests", async () => {
+  const visit = { ...request("Boarding"), date: "2099-02-02" };
+  await call("applications", { ...visit, until: visit.date }, "", 400);
+  await call("applications", { ...visit, until: "2099-02-05" });
+  for (const kind of ["Spa", "Clinic", "Cafe"]) {
+    await call(
+      "applications",
+      { ...request(kind), date: "2020-01-01" },
+      "",
+      400,
+    );
+    assert.equal(
+      (await call("applications", { ...request(kind), date: visit.date })).kind,
+      kind,
+    );
+  }
+  for (const kind of ["Foster", "Volunteer"])
+    assert.equal(
+      (await call("applications", request(kind))).status,
+      "Received",
+    );
+});
 test("photo upload, create, edit, unpublish and logout", async () => {
   const r = await fetch(origin + "admin/upload", {
     method: "POST",

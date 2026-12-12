@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { api, saved, remember, Field, Dialog, Status, money } from "./common";
 import { Logo, categories } from "./Home";
+import Intake from "./Intake";
 import { Plus, RefreshCw } from "lucide-react";
 const blank = {
   id: "new",
@@ -231,7 +232,7 @@ export default function Admin() {
   const [data, set] = useState(null),
     [error, report] = useState(""),
     [busy, wait] = useState(true),
-    [tab, choose] = useState("Orders"),
+    [tab, choose] = useState("Requests"),
     [q, search] = useState(""),
     [selected, show] = useState(null),
     [status, filter] = useState("All");
@@ -288,7 +289,7 @@ export default function Admin() {
     <main className="container admin">
       <header className="row">
         <Logo />
-        <a href="/">Visit shop</a>
+        <a href="/">Visit site</a>
         {data && <button onClick={auth}>Sign out</button>}
       </header>
       {error && <p role="alert">{error}</p>}
@@ -309,7 +310,7 @@ export default function Admin() {
       ) : (
         <>
           <div className="row">
-            <h1>Shop desk</h1>
+            <h1>Staff desk</h1>
             <button
               className="icon"
               aria-label="Refresh"
@@ -327,9 +328,12 @@ export default function Admin() {
               </strong>
             </p>
             <p>
-              To ship
+              New requests
               <strong>
-                {data.orders.filter((o) => o.status === "Packed").length}
+                {
+                  data.applications.filter((o) => o.status === "Received")
+                    .length
+                }
               </strong>
             </p>
             <p>
@@ -344,14 +348,14 @@ export default function Admin() {
               </strong>
             </p>
             <p>
-              Low stock (≤5)
+              Available dogs
               <strong>
-                {data.products.filter((p) => p.active && p.stock <= 5).length}
+                {data.dogs.filter((p) => p.status === "Available").length}
               </strong>
             </p>
           </div>
           <div className="tabs">
-            {["Orders", "Products"].map((t) => (
+            {["Requests", "Dogs", "Orders", "Products"].map((t) => (
               <button
                 key={t}
                 aria-pressed={tab === t}
@@ -364,81 +368,91 @@ export default function Admin() {
               </button>
             ))}
           </div>
-          <div className="row filters">
-            <input
-              type="search"
-              value={q}
-              aria-label="Search"
-              placeholder={orders ? "Find order or customer" : "Find product"}
-              onChange={(e) => search(e.target.value)}
-            />
-            {orders ? (
-              <select
-                aria-label="Order status"
-                value={status}
-                onChange={(e) => filter(e.target.value)}
-              >
-                {["All", ...Object.keys(data.states)].map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            ) : (
-              <button className="primary" onClick={() => show(blank)}>
-                <Plus size={20} />
-                Add product
-              </button>
-            )}
-          </div>
-          {!rows.length && (
-            <p className="notice">
-              {q || status !== "All"
-                ? "No matches."
-                : "New orders will appear here."}
-            </p>
-          )}
-          {rows.map((r) => (
-            <button key={r.id} className="record" onClick={() => show(r)}>
-              {orders ? (
-                <>
-                  <span>
-                    {r.id}
-                    <small>{new Date(r.created).toLocaleString("en-IN")}</small>
-                  </span>
-                  <span>{r.customer.name}</span>
-                  <span>{money(r.total)}</span>
-                  <span>{r.status}</span>
-                </>
-              ) : (
-                <>
-                  <span>
-                    <img src={r.image} alt="" />
-                    {r.name}
-                  </span>
-                  <span>{money(r.price)}</span>
-                  <span>{r.stock} in stock</span>
-                  <span>{r.active ? "Published" : "Hidden"}</span>
-                </>
+          {tab === "Requests" || tab === "Dogs" ? (
+            <Intake data={data} key={tab} tab={tab} refresh={refresh} />
+          ) : (
+            <>
+              <div className="row filters">
+                <input
+                  type="search"
+                  value={q}
+                  aria-label="Search"
+                  placeholder={
+                    orders ? "Find order or customer" : "Find product"
+                  }
+                  onChange={(e) => search(e.target.value)}
+                />
+                {orders ? (
+                  <select
+                    aria-label="Order status"
+                    value={status}
+                    onChange={(e) => filter(e.target.value)}
+                  >
+                    {["All", ...Object.keys(data.states)].map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <button className="primary" onClick={() => show(blank)}>
+                    <Plus size={20} />
+                    Add product
+                  </button>
+                )}
+              </div>
+              {!rows.length && (
+                <p className="notice">
+                  {q || status !== "All"
+                    ? "No matches."
+                    : "New orders will appear here."}
+                </p>
               )}
-            </button>
-          ))}
-          {selected &&
-            (orders ? (
-              <OrderEditor
-                order={selected}
-                states={data.states}
-                close={() => show(null)}
-                refresh={refresh}
-              />
-            ) : (
-              <Editor
-                user={data.name}
-                original={
-                  data.products.find((p) => p.id === selected.id) || blank
-                }
-                close={() => show(null)}
-                refresh={refresh}
-              />
-            ))}
+              {rows.map((r) => (
+                <button key={r.id} className="record" onClick={() => show(r)}>
+                  {orders ? (
+                    <>
+                      <span>
+                        {r.id}
+                        <small>
+                          {new Date(r.created).toLocaleString("en-IN")}
+                        </small>
+                      </span>
+                      <span>{r.customer.name}</span>
+                      <span>{money(r.total)}</span>
+                      <span>{r.status}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>
+                        <img src={r.image} alt="" />
+                        {r.name}
+                      </span>
+                      <span>{money(r.price)}</span>
+                      <span>{r.stock} in stock</span>
+                      <span>{r.active ? "Published" : "Hidden"}</span>
+                    </>
+                  )}
+                </button>
+              ))}
+              {selected &&
+                (orders ? (
+                  <OrderEditor
+                    order={selected}
+                    states={data.states}
+                    close={() => show(null)}
+                    refresh={refresh}
+                  />
+                ) : (
+                  <Editor
+                    user={data.name}
+                    original={
+                      data.products.find((p) => p.id === selected.id) || blank
+                    }
+                    close={() => show(null)}
+                    refresh={refresh}
+                  />
+                ))}
+            </>
+          )}
         </>
       )}
     </main>

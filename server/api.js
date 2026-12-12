@@ -1,4 +1,5 @@
 import express from "express";
+import { addAdoption } from "./adoption.js";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { promisify } from "node:util";
@@ -206,9 +207,14 @@ api.use("/admin", (req, res, next) => {
   req.session = session;
   next();
 });
+addAdoption(api, limit, fail);
 api.get("/admin", (req, res) =>
   res.json({
     name: req.session.name,
+    dogs: all("SELECT * FROM dogs ORDER BY rowid"),
+    applications: all(
+      "SELECT id,kind,dog,subject,name,email,city,message,status,created,updated FROM applications ORDER BY created DESC",
+    ),
     products: all("SELECT * FROM products ORDER BY rowid"),
     orders: all("SELECT * FROM orders ORDER BY created DESC").map((row) => ({
       ...pack(row),
@@ -303,24 +309,19 @@ api.post("/admin/orders/:id", (req, res) => {
 api.use((req, res) => res.status(404).json({ error: "Unknown request." }));
 api.use((err, req, res, next) => {
   if (err instanceof z.ZodError)
-    return res
-      .status(400)
-      .json({
-        error:
-          "Please check " + err.issues[0].path.join(" ") + " and try again.",
-      });
+    return res.status(400).json({
+      error: "Please check " + err.issues[0].path.join(" ") + " and try again.",
+    });
   const status = err.status || 500;
   if (status === 500) console.error(err.message);
-  res
-    .status(status)
-    .json({
-      error:
-        status === 413
-          ? "File too large. The limit is 6 MB."
-          : status === 500
-            ? "Unable to complete request. Please retry."
-            : err instanceof SyntaxError
-              ? "Invalid data."
-              : err.message,
-    });
+  res.status(status).json({
+    error:
+      status === 413
+        ? "File too large. The limit is 6 MB."
+        : status === 500
+          ? "Unable to complete request. Please retry."
+          : err instanceof SyntaxError
+            ? "Invalid data."
+            : err.message,
+  });
 });

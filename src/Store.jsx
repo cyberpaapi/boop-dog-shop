@@ -90,7 +90,8 @@ function Antics({ products, details, shop }) {
 }
 function Share({ id }) {
   const [state, set] = useState("");
-  const url = location.origin + "/?product=" + encodeURIComponent(id);
+  const url =
+    location.origin + "/merchandise?product=" + encodeURIComponent(id);
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
@@ -255,7 +256,7 @@ export default function Store() {
             open("Product unavailable");
             setError("This item is no longer listed.");
           }
-          history.replaceState(null, "", "/");
+          history.replaceState(null, "", "/merchandise");
         }
       }
     } catch (err) {
@@ -548,6 +549,7 @@ export default function Store() {
         >
           {panel === "Menu" && (
             <div className="stack menu">
+              <a href="/adopt">Adopt a dog</a>
               <button onClick={() => shop()}>Shop all</button>
               {categories.map((c) => (
                 <button key={c} onClick={() => shop(c)}>
@@ -568,10 +570,10 @@ export default function Store() {
             <div className="stack">
               <img src="/sock.webp" alt="Golden retriever caught with a sock" />
               <p>
-                Boop! is a shop for dogs who sit on command and steal laundry
-                the second you turn around. We pair each habit with something
-                useful, from a two-knot tug to a bed big enough for the full
-                flop.
+                Ohh My Dog India helps dogs find homes. Our shop is for dogs who
+                sit on command and steal laundry the second you turn around. We
+                pair each habit with something useful, from a two-knot tug to a
+                bed big enough for the full flop.
               </p>
               <button className="primary" onClick={() => shop()}>
                 Shop all gear

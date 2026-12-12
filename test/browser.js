@@ -64,8 +64,8 @@ try {
       await page.evaluate(
         () =>
           document.documentElement.scrollWidth <= innerWidth &&
-          document.querySelector(".primary").getBoundingClientRect().bottom <=
-            innerHeight,
+          document.querySelector(".lead .primary").getBoundingClientRect()
+            .bottom <= innerHeight,
       ),
       true,
       "layout " + width,
@@ -78,6 +78,89 @@ try {
     hasTouch: true,
   });
   await page.reload({ waitUntil: "networkidle0" });
+  assert.match(
+    await page.$eval(".dogFocus img", (el) => el.currentSrc),
+    /chutney-mobile.webp/,
+  );
+  await page.evaluate(() => window.scrollTo({ top: 250, behavior: "instant" }));
+  await page.waitForFunction(
+    () =>
+      new DOMMatrix(
+        getComputedStyle(document.querySelector(".zoomLens")).transform,
+      ).a > 1.08,
+  );
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await click(".pauseMotion");
+  await click(".dogFocus .nose");
+  await page.waitForSelector(".nose span");
+  const visit = async (path) => {
+    await page.goto(base + path);
+    await page.waitForSelector("main");
+  };
+  await visit("/adopt");
+  await page.waitForSelector(".pup");
+  await page.type(".dogFilters input", "Chutney");
+  await click(".likeDog");
+  await visit("/saved");
+  await page.waitForSelector('a[href="/adopt/chutney"]');
+  await visit("/adopt/chutney");
+  await button("Apply to adopt");
+  const enquiry = async () => {
+    for (const [name, value] of Object.entries({
+      name: "Test applicant",
+      email: "qa@example.org",
+      city: "Mumbai",
+      message: "A long walk before breakfast.",
+    }))
+      await page.type("dialog [name=" + name + "]", value);
+    await click("dialog [name=consent]");
+  };
+  await enquiry();
+  await button("Submit application");
+  await page.waitForSelector("dialog strong.notice");
+  const reference = await page.$eval(
+    "dialog strong.notice",
+    (el) => el.innerText,
+  );
+  const track = async (status) => {
+    await visit("/applications");
+    if (status === "Received")
+      assert.equal(
+        await page.$eval("input[name=id]", (el) => el.value),
+        reference,
+      );
+    else await page.locator("input[name=id]").fill(reference);
+    await page.type("input[name=email]", "qa@example.org");
+    await button("Check status");
+    await text("Adoption of Chutney • " + status);
+  };
+  await track("Received");
+  for (const slug of ["clinic", "spa", "cafe", "animal-police", "boarding"]) {
+    await visit("/" + slug);
+    await page.waitForSelector(".pan img");
+    assert.ok(
+      (await page.$eval(".pan img", (el) => el.currentSrc)).endsWith(
+        slug + "-mobile.webp",
+      ),
+    );
+  }
+  await button("Check your dates");
+  await enquiry();
+  await page.evaluate(() => {
+    document.querySelector("[name=date]").value = "2099-01-10";
+    document.querySelector("[name=until]").value = "2099-01-12";
+  });
+  await button("Request availability");
+  await text("Request saved");
+  console.log(
+    "Motion, mobile portraits, adoption, saved dogs, tracking and boarding passed.",
+  );
+  await visit("/merchandise");
+  await page.waitForSelector(".photo img");
+  assert.match(
+    await page.$eval(".photo img", (el) => el.currentSrc),
+    /retro-mobile.webp/,
+  );
   await click(".nose");
   await page.waitForSelector(".nose span");
   await click('[aria-label="Next slide"]');
@@ -128,6 +211,19 @@ try {
   await page.type("input[name=name]", "qa");
   await page.type("input[name=password]", password);
   await button("Sign in");
+  await text(reference);
+  await page.select(".filters select", "Adopt");
+  await click(".record");
+  await text("Test applicant • Mumbai");
+  await page.select("dialog select[name=status]", "In review");
+  await button("Update request");
+  await text("In review");
+  await button("Dogs");
+  await click(".record");
+  await page.select("dialog select[name=status]", "Hidden");
+  await button("Save dog");
+  await text("Hidden");
+  await button("Orders");
   await text(code);
   await click(".record");
   await button("Mark as packed");
@@ -145,7 +241,8 @@ try {
   await page.setViewport({ width: 1280, height: 800 });
   await button("Sign out");
   await text("Staff login");
-  await page.goto(base, { waitUntil: "networkidle0" });
+  await track("In review");
+  await page.goto(base + "/merchandise", { waitUntil: "networkidle0" });
   await text("Blue Hour Collar draft");
   await page.goto(base + "/?product=bags", { waitUntil: "networkidle0" });
   await page.waitForSelector("dialog h2");

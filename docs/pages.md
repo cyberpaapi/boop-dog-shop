@@ -1,0 +1,50 @@
+# Ohh My Dog India
+## A guide to the pages
+
+Start with a dog. A visitor can meet Chutney, save his profile, read what a normal day with him might look like and introduce their household. A family that already has a dog can go straight to Services or Merchandise. Animal Police gives people a way to help even if they cannot adopt.
+
+[Desktop walkthrough](desktop.webp) · [Phone walkthrough](mobile.webp) · [Setup and staff accounts](../README.md)
+
+## Main pages
+
+| Page | What visitors see and do | What staff receive |
+| --- | --- | --- |
+| **Ohh My Dog India** · `/` | A close-up of Chutney, a guide to adoption and four available dogs. The main button opens the full directory. Further down, visitors can discover Animal Police and all four services. | Applications linked to a particular dog. |
+| **Merchandise** · `/merchandise` | Browse Walk, Play, Dine and Rest, search, save gear, share a product, build a bag and place a cash-on-delivery order. In *Caught in the act*, a dog mid-squat leads straight to the poop bags. | An order with a shipping address, product prices at checkout, quantities and a calculated total. Stock changes at checkout. |
+| **Ohh My Dog Clinic** · `/clinic` | Ask for a visit. Enter a preferred date, time and the dog's name. Leave medical details out. | A clinic enquiry to review. The form cannot provide medical advice or emergency help. |
+| **Ohh My Dog Spa** · `/spa` | Plan a groom. Share a date, size, coat type and anything that helps the dog feel comfortable. | A grooming enquiry so the team can discuss the service, time and price. |
+| **Ohh My Dog Cafe** · `/cafe` | Plan a visit with the number of humans and dogs, a date and preferred time. | A group enquiry. Staff check space and explain current house rules. |
+| **Ohh My Dog Boarding** · `/boarding` | Request a stay and describe the dog's daily routine. Check-out must follow check-in. Boarding stays within the main India site. | A date range and care notes for checking availability. |
+| **Animal Police** · `/animal-police` | Explore the welfare initiative. Offer a temporary home or volunteer time for adoption outreach. | Separate Foster and Volunteer applications. The demo has no emergency dispatch or donation intake. |
+
+## Supporting pages
+
+| Destination | How it works |
+| --- | --- |
+| **Adopt a dog** · `/adopt` | Search by city, name or breed. Filter by size or life stage. Tap the heart on a card to save a dog. |
+| **Dog profile** · `/adopt/chutney` for example | A shareable page with story, location, age, sex, size and energy. Apply to adopt from here. An unavailable dog stops accepting applications. |
+| **Saved dogs** · `/saved` | Revisit available favourites on this browser. The shop keeps a separate wishlist for products. |
+| **How adoption works** · `/how-it-works` | Think about fit, introduce yourself, then arrange a meeting if the team agrees. |
+| **Track request** · `/applications` | Use the reference beginning with AD- and the same email. The last reference fills automatically on this device. Paste an older reference to check a different request. |
+| **Staff login** · `/admin` | Sign in to review requests, maintain dog listings, fulfil orders and edit products. |
+
+**Track order** opens inside Merchandise. It uses the order number beginning with BP- plus the checkout email. Orders can be cancelled by the customer until packing. Older links to `/shop` and `/?product=bags` still open the shop.
+
+## Walk through a request
+
+1. Open Chutney's profile and select **Apply to adopt**. Use fictional contact details, describe a typical day and consent to storage.
+2. Copy the reference. Look it up in **Track request** with the same email.
+3. In **Staff login → Requests**, filter by Adopt, open the reference and change the status to **In review**. Repeat the lookup to see the change. Staff handle follow-up outside the app.
+4. When a placement is complete, set the listing to **Adopted** in **Dogs**. Approving an application alone keeps the dog visible until the team makes this decision.
+
+All forms in this build save to the running server. They use sample data and cannot make real placements, contact a rescue team, reserve a time slot or charge a card.
+
+## Visual direction
+
+The home portrait leans toward the pointer and zooms as you scroll. Tap the nose for a heart. The pause control stops the hero movement. System reduced-motion preferences disable scroll animation. At 760 pixels and below the homepage, all four service pages, Animal Police and the four shop slides switch to separately composed pictures. The phone version gets a much closer nose and taller framing. Dog cards and product photos retain a square frame across devices.
+
+## Names and launch checks
+
+The page titles follow the brief. The spelling **Ohh My Dog** is supported by [Mid-day's coverage of the founder and a Mumbai dog rally](https://www.mid-day.com/amp/news/india-news/photo/-12441/7). [LBB's Ohh My Dog profile](https://lbb.in/mumbai/dawgz-khar-45d088/) describes dog accessories, grooming and Cafe PeFe. The cafe page keeps the requested title and mentions Cafe PeFe in the visit details.
+
+Before launch, confirm the current venue details, clinic and spa services, boarding policies, hours, prices and contact routes with the operator. Confirm the legal name and current registration documents for Animal Police before publishing any certification or tax-benefit claims. Replace the six example profiles and generated pictures with verified, approved listings. Review who processes requests, how applicants are contacted and how personal details will be retained and removed.
