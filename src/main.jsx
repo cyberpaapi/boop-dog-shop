@@ -5,6 +5,7 @@ import "@fontsource-variable/figtree";
 import "./style.css";
 import "./site.css";
 import "./chapters.css";
+import "./guide.css";
 const path = location.pathname.replace(/\/$/, "");
 const shop =
   ["/shop", "/merchandise"].includes(path) ||

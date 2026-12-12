@@ -19,6 +19,7 @@ Preserve the established storefront on maintenance tasks. Aryan requests Hallmar
 | `src/Chapters.jsx`, `src/chapters.css` | Scroll scenes, adoption introduction, energy-based suggestions, individual service portraits, in-stock products and shared logo styles |
 | `src/PortalNav.jsx` | Full menu, direct adoption entry and contact enquiries |
 | `src/Adoption.jsx` | Directory, profiles, saved dogs, applications and request lookup |
+| `src/Guide.jsx`, `src/guide.css` | Inline forms, visit preparation, per-service questions and responsive layouts. Keep jump buttons attached to the visible form and retain the direct header application dialog. |
 | `src/Intake.jsx` | Staff request review and dog profile editor |
 | `server/adoption.js` | Additive migration, demo dogs, applications, status lookup and dog edits |
 | `src/Home.jsx` | Masthead, shipping message, categories, swipeable dog portraits and nose interaction |
@@ -27,7 +28,8 @@ Preserve the established storefront on maintenance tasks. Aryan requests Hallmar
 | `src/common.jsx` | Dialog, field, API client, browser storage, INR formatting and order views |
 | `src/tokens.css`, `src/base.css`, `src/style.css` | Palette, fonts, spacing, accessibility and components |
 | `server/index.js` | Express, headers, static files, Vite middleware in development |
-| `server/db.js`, `server/seed.js` | SQLite schema, synchronous transactions, password hashing, first-run inventory |
+| `server/db.js`, `server/seed.js` | Shared schema, password hashing, first-run inventory |
+| `server/local.js`, `server/cloud.js`, `api/server.js`, `vercel.json` | SQLite locally, Postgres on Vercel and the production API entry point. Await all database calls. Keep local transaction callbacks free of other asynchronous work. |
 | `server/api.js` | Public and authenticated endpoints, validation, uploads and state transitions |
 | `server/admin.js` | Local operator CLI for provisioning, resetting and removing staff |
 | `test/` | Node API tests and an isolated browser journey |

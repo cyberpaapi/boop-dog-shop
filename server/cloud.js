@@ -46,12 +46,12 @@ export async function owner() {
   const [salt, hash] = (process.env.STAFF_HASH || "").split(":");
   if (!/^[a-f0-9]{48}$/.test(salt) || !/^[a-f0-9]{128}$/.test(hash))
     throw Error("Staff login not configured");
-  const existing = await one("SELECT hash FROM admins WHERE name='owner'");
-  if (existing?.hash === hash) return;
-  await run("DELETE FROM sessions WHERE name='owner'");
+  // Only bootstrap once. A cold start of an old build must never reset a password.
+  if (await one("SELECT 1 FROM settings WHERE key='owner-created'")) return;
   await run(
-    "INSERT INTO admins VALUES('owner',?,?) ON CONFLICT(name) DO UPDATE SET salt=excluded.salt,hash=excluded.hash",
+    "INSERT INTO admins VALUES('owner',?,?) ON CONFLICT(name) DO NOTHING",
     salt,
     hash,
   );
+  await run("INSERT INTO settings VALUES('owner-created','1')");
 }

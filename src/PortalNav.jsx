@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { ArrowUpRight, Heart, Menu, ArrowRight } from "lucide-react";
 import { Logo } from "./Home";
 import { Dialog } from "./common";
-import { Interest } from "./Adoption";
+import { Interest, jumpToRequest } from "./Adoption";
 
 export function Navigation({ state, links, home }) {
   const [panel, show] = useState("");
@@ -80,7 +80,6 @@ export function Navigation({ state, links, home }) {
 }
 
 export function Contact({ page = false }) {
-  const [open, set] = useState(false);
   const Title = page ? "h1" : "h2";
   return (
     <section className="contact chapter" id="contact">
@@ -90,7 +89,7 @@ export function Contact({ page = false }) {
           <p>Ask about adoption, puppy counselling, a visit or a shop order.</p>
         </div>
         <div className="actions">
-          <button className="primary" onClick={() => set(true)}>
+          <button className="primary" onClick={jumpToRequest}>
             Send a message <ArrowRight size={19} />
           </button>
           <a className="link" href="/applications">
@@ -98,7 +97,6 @@ export function Contact({ page = false }) {
           </a>
         </div>
       </div>
-      {open && <Interest kind="Contact" close={() => set(false)} />}
     </section>
   );
 }

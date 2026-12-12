@@ -1,0 +1,239 @@
+.visitGuide {
+  --surface: var(--color-paper);
+  --wash: var(--surface);
+  background: linear-gradient(
+    to bottom,
+    var(--wash),
+    var(--surface) min(25vw, 300px)
+  );
+}
+.servicePage + .visitGuide,
+.cause + .visitGuide {
+  --wash: var(--tint);
+}
+.guide-contact {
+  --wash: #ffe2d3;
+  --surface: #ffe2d3;
+}
+.guide-shop {
+  --wash: var(--color-paper-3);
+}
+.guideGrid,
+.visitFAQ {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(430px, 1.1fr);
+  gap: clamp(36px, 6vw, 102px);
+  align-items: start;
+}
+.guideGrid {
+  padding-block: clamp(42px, 5.5vw, 90px);
+}
+.guide-contact .tips .link {
+  display: none;
+}
+.guide-contact .guideGrid {
+  padding-top: 0;
+}
+.tips > p,
+.tip p,
+.visitFAQ p {
+  max-width: 53ch;
+  line-height: 1.55;
+}
+.tips > p {
+  font-size: clamp(18px, 1.35vw, 22px);
+  margin-top: 20px;
+}
+.tip {
+  display: flex;
+  align-items: start;
+  gap: 18px;
+  margin-top: clamp(24px, 2.3vw, 40px);
+}
+.tipIcon {
+  background: var(--tint);
+  height: 50px;
+  width: 50px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  transform: rotate(-8deg);
+}
+.tip:nth-of-type(even) .tipIcon {
+  transform: rotate(10deg);
+}
+.visitGuide .tip h3 {
+  font: 800 clamp(19px, 1.5vw, 24px)/1.2 var(--font-body);
+  margin: 1px 0 6px;
+}
+.tip p,
+.visitFAQ p {
+  font-size: clamp(16px, 1.15vw, 19px);
+}
+.tips .link {
+  margin-top: 24px;
+  min-height: 44px;
+}
+.formWrap {
+  background: var(--white);
+  padding: clamp(24px, 3vw, 48px);
+  border-radius: 32px;
+  box-shadow: 0 14px 48px #50203c0c;
+  min-width: 0;
+}
+.requestPanel {
+  scroll-margin-top: 155px;
+  outline: none;
+}
+.requestPanel h2,
+.visitFAQ h2 {
+  font-size: clamp(32px, 3.1vw, 52px);
+  margin-bottom: 22px;
+  overflow-wrap: anywhere;
+}
+.requestPanel form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+.requestPanel
+  :is(
+    label:has([name="dog"]),
+    .check,
+    .longField,
+    .primary,
+    .notice,
+    label:has([name="city"]):nth-last-child(4)
+  ) {
+  grid-column: 1/-1;
+}
+.requestPanel .notice {
+  background: none;
+  font-size: 16px;
+  padding: 0 0 4px;
+  line-height: 1.45;
+}
+.requestPanel strong.notice {
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+.requestPanel :is(input:not([type="checkbox"]), select, textarea) {
+  border: 1.3px solid #aaa8b1;
+  min-width: 0;
+  background: #fffcf8;
+  min-height: 48px;
+  padding: 10px 13px;
+}
+.requestPanel textarea {
+  min-height: 105px;
+}
+.requestPanel select {
+  width: 100%;
+}
+.requestPanel label {
+  align-content: start;
+  gap: 7px;
+}
+.requestPanel .check {
+  gap: 11px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.requestPanel .check input {
+  flex: none;
+  height: 22px;
+}
+.requestPanel .link,
+.requestPanel [role="alert"] {
+  margin-top: 20px;
+}
+.visitFAQ.questions {
+  grid-column: 1/-1;
+  padding: 12px 0 0;
+  background: none;
+}
+.visitFAQ details:last-child {
+  border-bottom: 1px solid var(--color-muted);
+}
+.visitFAQ summary {
+  list-style: none;
+}
+.visitFAQ summary span {
+  font-size: 26px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+.visitFAQ details[open] span {
+  transform: rotate(45deg);
+}
+.roles {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 15px;
+}
+.roles button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 28px;
+  background: var(--color-paper);
+}
+.roles button[aria-pressed="true"] {
+  background: var(--sky);
+}
+@media (max-width: 980px) {
+  .guideGrid,
+  .visitFAQ {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guideGrid {
+    max-width: 760px;
+  }
+  .visitFAQ.questions {
+    gap: 0;
+  }
+  .guide-contact .tips {
+    order: 2;
+  }
+}
+@media (max-width: 580px) {
+  .formWrap {
+    padding: 24px 18px;
+    margin-inline: -9px;
+    border-radius: 24px;
+  }
+  .tip {
+    gap: 13px;
+  }
+  .tipIcon {
+    width: 40px;
+    height: 40px;
+  }
+  .tipIcon svg {
+    width: 21px;
+  }
+  .requestPanel form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .requestPanel {
+    scroll-margin-top: 100px;
+  }
+  .requestPanel .primary {
+    padding-inline: 10px;
+    font-size: 16px;
+  }
+  .requestPanel h2 {
+    font-size: 30px;
+    margin-bottom: 16px;
+  }
+  .requestPanel .notice {
+    font-size: 15px;
+  }
+  .visitGuide h2 {
+    line-height: 1.1;
+  }
+  .guideGrid {
+    gap: 26px;
+  }
+}

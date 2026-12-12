@@ -178,21 +178,21 @@ try {
   await page.waitForSelector('a[href="/adopt/chutney"]');
   await visit("/adopt/chutney");
   await click(".profile .primary");
-  const enquiry = async () => {
+  const enquiry = async (scope = "#request") => {
     for (const [name, value] of Object.entries({
       name: "Test applicant",
       email: "qa@example.org",
       city: "Mumbai",
       message: "A long walk before breakfast.",
     }))
-      await page.type("dialog [name=" + name + "]", value);
-    await click("dialog [name=consent]");
+      await page.type(scope + " [name=" + name + "]", value);
+    await click(scope + " [name=consent]");
   };
   await enquiry();
   await button("Submit application");
-  await page.waitForSelector("dialog strong.notice");
+  await page.waitForSelector("#request strong.notice");
   const reference = await page.$eval(
-    "dialog strong.notice",
+    "#request strong.notice",
     (el) => el.innerText,
   );
   const track = async (status) => {
@@ -216,12 +216,37 @@ try {
   await visit("/");
   await click(".requestLink");
   await page.select("dialog select[name=dog]", "ladoo");
-  await enquiry();
+  await enquiry("dialog");
   await button("Submit application");
   await text("Request saved");
   for (const slug of ["clinic", "spa", "cafe", "animal-police", "boarding"]) {
     await visit("/" + slug);
     await page.waitForSelector(".pan img");
+    await page.waitForSelector("#request form", { visible: true });
+    assert.equal(await page.$("dialog"), null);
+    if (slug === "cafe") {
+      await page.type("#request [name=name]", "Cafe visitor");
+      await button("Plan a cafe visit");
+      assert.equal(
+        await page.$eval("#request [name=name]", (el) => el.value),
+        "Cafe visitor",
+      );
+      assert.equal(
+        await page.evaluate(() => document.activeElement.id),
+        "request",
+      );
+      await page.select("#request select", "Afternoon");
+      await page.type("#request [name=email]", "sample@example.org");
+      await page.type("#request [name=city]", "Mumbai");
+      await page.type("#request [name=message]", "Two people and one dog.");
+      await page.$eval(
+        "#request [name=date]",
+        (el) => (el.value = "2099-06-15"),
+      );
+      await click("#request [name=consent]");
+      await button("Request availability");
+      await text("Request saved");
+    }
     assert.ok(
       (await page.$eval(".pan img", (el) => el.currentSrc)).endsWith(
         slug + "-mobile.webp",
@@ -268,7 +293,7 @@ try {
     pin: "400001",
   };
   for (const [name, value] of Object.entries(details))
-    await page.type("input[name=" + name + "]", value);
+    await page.type("dialog input[name=" + name + "]", value);
   await button("Place order");
   await text("Order placed");
   const code = await page.evaluate(
@@ -277,7 +302,7 @@ try {
   await page.reload({ waitUntil: "networkidle0" });
   await click('[aria-label="Menu"]');
   await button("Track order");
-  await page.type("input[name=email]", details.email);
+  await page.type("dialog input[name=email]", details.email);
   await button("Look up order");
   await text(code);
   await click('[aria-label="Close"]');

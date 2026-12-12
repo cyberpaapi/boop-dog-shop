@@ -2,11 +2,23 @@
 
 A puppy and dog adoption site for Mumbai. Scroll through the introduction, adoption profiles, activity matching, clinic, spa, cafe, boarding and merchandise. The menu also links to Animal Police, a separate initiative for volunteering and fostering. A shared staff dashboard handles requests, contact messages and orders. This is a working demo with fictional dog listings and sample products.
 
-**[Page-by-page guide](docs/pages.md)** · [Meet the dogs locally](http://127.0.0.1:4173/adopt) · [Merchandise](http://127.0.0.1:4173/merchandise)
+**[Public demo](https://ohh-my-dog-india.vercel.app)** · **[Page-by-page guide](docs/pages.md)** · [Meet the dogs locally](http://127.0.0.1:4173/adopt) · [Merchandise](http://127.0.0.1:4173/merchandise)
 
 ![Chutney peeking into the Ohh My Dog India homepage](docs/home.webp)
 
 [Full desktop preview](docs/desktop.webp) | [Phone preview](docs/mobile.webp) | [Guide for coding agents](AGENTS.md) | [Image sources and replacement guide](docs/art.md)
+
+## Vercel deployment
+
+The Vite build serves the storefront. The rewrites in `vercel.json` send API and upload requests to Express in `api/server.js`. Production uses Neon Postgres in Singapore and stores compressed public photos in the photos table. Local SQLite and production data are separate. Only use sample details in this demo. The staff area is at /admin.
+
+For a new environment, provision an isolated Postgres database. Set DATABASE_URL and a sensitive STAFF_HASH in Vercel. Generate the initial owner password and salted hash locally using the following command in a private terminal. Save the first line in a password manager and use only the second for STAFF_HASH. Never commit the output.
+
+```sh
+node -e "const c=require('node:crypto'),p=c.randomBytes(24).toString('base64url'),s=c.randomBytes(24).toString('hex'); console.log(p);console.log(s+':'+c.scryptSync(p,s,64).toString('hex'))"
+```
+
+Deploy the main branch to production using Node 24.x. A fresh database seeds owner once. Later rotations require updating salt and hash in admins and deleting that account’s sessions in one transaction using the database console. Update the secret and retire old builds as part of rotation. Check direct navigation to /cafe, /api/dogs and /admin after each release. Configure separate environment values and an isolated database before enabling previews. Do not point previews at production.
 
 ## Run it locally
 
@@ -67,6 +79,6 @@ Set environment variables through the shell or host. `DATA_DIR` changes the data
 
 ## Launch scope
 
-This is a working local demonstration. Listings, service forms, the catalogue, photos, shipping rules and INR prices are samples. Staff handle follow-up manually. Before going live, verify placements, NGO documentation and service details with the operator. See the [launch checklist](docs/pages.md#names-and-launch-checks). Use fictional customer data. There is no real payment collection, courier booking, email service, tax calculation or returns processing. The tracking view reflects staff updates.
+This is a working demonstration. Listings, service forms, the catalogue, photos, shipping rules and INR prices are samples. Staff handle follow-up manually. Before going live, verify placements, NGO documentation and service details with the operator. See the [launch checklist](docs/pages.md#names-and-launch-checks). Use fictional customer data. There is no real payment collection, courier booking, email service, tax calculation or returns processing. The tracking view reflects staff updates.
 
-Before taking real orders, approve the products and policies, replace demo messaging and data, decide how to reconcile cash or integrate a payment provider, and arrange delivery, notifications and support. Host the built Node app with HTTPS, `SECURE_COOKIE=1`, persistent storage and tested backups. Use a single instance with this SQLite design. Review access, privacy, retention and rate limiting with the actual hosting setup. Keep the development server local. Static GitHub Pages hosting alone cannot run the API. For phone testing away from localhost use an HTTPS preview so checkout can use browser cryptography.
+Before taking real orders, approve the products and policies, replace demo messaging and data, decide how to reconcile cash or integrate a payment provider, and arrange delivery, notifications and support. Host the built Node app with HTTPS, `SECURE_COOKIE=1`, persistent storage and tested backups. Use a single instance for local SQLite. On Vercel, configure shared rate limits, database backups and upload quotas before accepting live traffic. Review access, privacy, retention and rate limiting with the actual hosting setup. Keep the development server local. Static GitHub Pages hosting alone cannot run the API. For phone testing away from localhost use an HTTPS preview so checkout can use browser cryptography.

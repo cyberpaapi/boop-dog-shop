@@ -5,6 +5,12 @@ Start with a dog. A visitor can meet Chutney, save his profile, read what a norm
 
 [Desktop walkthrough](desktop.webp) · [Phone walkthrough](mobile.webp) · [Setup and staff accounts](../README.md)
 
+## On-page forms
+
+Use the button near the top of each service page to move directly to the visible form. Desktop visitors can read the preparation tips beside it. On phones the form follows the tips. Open the common questions for help with planning. Clinic, Spa and Cafe capture visit preferences. Boarding asks for two dates. Each enquiry gets a reference for Track request.
+
+The dog directory, saved list, adoption guide and profiles also accept applications in place. The header keeps its quick application dialog. Contact us appears on the homepage and its own page. Product questions go to Contact with a Merchandise prefix. On Animal Police, select Volunteer or Foster before entering details.
+
 ## Main pages
 
 | Page | What visitors see and do | What staff receive |

@@ -10,6 +10,7 @@ import {
   Check,
   Link2,
 } from "lucide-react";
+import { Guide } from "./Guide";
 import { Header, Hero, Logo, categories } from "./Home";
 import {
   api,
@@ -525,6 +526,7 @@ export default function Store() {
             </div>
           </div>
         </section>
+        <Guide topic="shop" kind="Contact" />
       </main>
       <footer>
         <div className="container row">

@@ -9,9 +9,10 @@ import {
 } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Guide } from "./Guide";
 import { Logo } from "./Home";
 import { Navigation, Contact } from "./PortalNav";
-import { Dogs, Interest, Profile, Tracking, useDogs } from "./Adoption";
+import { Dogs, jumpToRequest, Profile, Tracking, useDogs } from "./Adoption";
 import {
   Intro,
   Match,
@@ -266,46 +267,59 @@ function Hero({ paused, pause }) {
   );
 }
 function Cause() {
-  const [kind, set] = useState("");
+  const [kind, set] = useState("Volunteer");
 
   return (
-    <section className="cause">
-      <div className="duo container">
-        <div className="pan">
-          <Portrait
-            slug="animal-police"
-            alt="A young indie dog looking up from a Mumbai street"
-            priority
-          />
-        </div>
-        <div className="stack">
-          <h1>Animal Police</h1>
-          <p>
-            Animal Police is a separate welfare initiative that helps dogs find
-            safe homes.
-          </p>
-
-          <p>
-            Offer a temporary home while a dog waits for a family, or volunteer
-            your time to help with adoption outreach.
-          </p>
-          <div className="actions">
-            <button className="primary" onClick={() => set("Volunteer")}>
-              Volunteer <ArrowRight size={20} />
-            </button>
-            <button className="link" onClick={() => set("Foster")}>
-              Apply to foster <ArrowUpRight size={20} />
-            </button>
+    <>
+      <section className="cause">
+        <div className="duo container">
+          <div className="pan">
+            <Portrait
+              slug="animal-police"
+              alt="A young indie dog looking up from a Mumbai street"
+              priority
+            />
           </div>
-          <small>These demo forms don’t reach a rescue team.</small>
+          <div className="stack">
+            <h1>Animal Police</h1>
+            <p>
+              Animal Police is a separate welfare initiative that helps dogs
+              find safe homes.
+            </p>
+
+            <p>
+              Offer a temporary home while a dog waits for a family, or
+              volunteer your time to help with adoption outreach.
+            </p>
+            <div className="actions">
+              <button
+                className="primary"
+                onClick={() => {
+                  set("Volunteer");
+                  requestAnimationFrame(jumpToRequest);
+                }}
+              >
+                Volunteer <ArrowRight size={20} />
+              </button>
+              <button
+                className="link"
+                onClick={() => {
+                  set("Foster");
+                  requestAnimationFrame(jumpToRequest);
+                }}
+              >
+                Apply to foster <ArrowUpRight size={20} />
+              </button>
+            </div>
+            <small>These demo forms don’t reach a rescue team.</small>
+          </div>
         </div>
-      </div>
-      {kind && <Interest kind={kind} close={() => set("")} />}
-    </section>
+      </section>
+      <Guide topic="welfare" kind={kind} setKind={set} />
+    </>
   );
 }
 function Service({ service: [slug, name, intro, action, description, alt] }) {
-  const [form, show] = useState(false);
   return (
     <>
       <section className={"servicePage " + slug}>
@@ -313,7 +327,7 @@ function Service({ service: [slug, name, intro, action, description, alt] }) {
           <div className="stack">
             <h1>Ohh My Dog {name}</h1>
             <p>{intro}</p>
-            <button className="primary" onClick={() => show(true)}>
+            <button className="primary" onClick={jumpToRequest}>
               {action}
               <ArrowRight size={20} />
             </button>
@@ -323,14 +337,7 @@ function Service({ service: [slug, name, intro, action, description, alt] }) {
           </div>
         </div>
       </section>
-      <div className="container planning">
-        <h2>Before you {slug === "boarding" ? "pack" : "visit"}</h2>
-        <p>{description}</p>
-        <a className="link" href="/applications">
-          Track a request <ArrowUpRight size={20} />
-        </a>
-      </div>
-      {form && <Interest kind={name} close={() => show(false)} />}
+      <Guide topic={slug} kind={name} intro={description} />
     </>
   );
 }
@@ -378,6 +385,18 @@ function PageMotion({ children, ready, paused, featured }) {
       () => {
         const root = node.current;
         if (!route) animateChapters(root);
+        const guide = root.querySelector(".visitGuide");
+        if (guide)
+          gsap.from(guide.querySelectorAll(".tipIcon"), {
+            scrollTrigger: { trigger: guide, start: "top 86%", once: true },
+            rotation: -40,
+            scale: 0.65,
+            y: 14,
+            stagger: 0.14,
+            duration: 0.8,
+            ease: "back.out(2)",
+          });
+
         root
           .querySelectorAll(".mug, .pan, .profilePhoto")
           .forEach((panel, i) => {
@@ -476,6 +495,30 @@ export default function Site() {
       <Navigation state={state} home={!route} links={links} />
       <PageMotion ready={state.loading} paused={paused} featured={items.length}>
         {page}
+        {(!route || route === "/contact") && (
+          <Guide topic="contact" kind="Contact" />
+        )}
+        {["/how-it-works", "/adopt", "/saved"].includes(route) && (
+          <Guide
+            topic="adopt"
+            kind="Adopt"
+            choices={
+              route === "/saved" &&
+              state.dogs.some((d) => state.hearts.includes(d.id))
+                ? state.dogs.filter((d) => state.hearts.includes(d.id))
+                : state.dogs
+            }
+            loading={state.loading}
+          />
+        )}
+        {route.startsWith("/adopt/") && !state.loading && (
+          <Guide
+            topic="adopt"
+            kind="Adopt"
+            dog={state.dogs.find((d) => d.id === route.split("/")[2])}
+            choices={state.dogs}
+          />
+        )}
       </PageMotion>
       <footer>
         <div className="container">

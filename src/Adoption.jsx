@@ -16,12 +16,34 @@ export function age(months) {
     ? years + " year" + (years === 1 ? "" : "s")
     : months + " month" + (months === 1 ? "" : "s");
 }
-export function Interest({ dog, kind = "Adopt", choices, loading, close }) {
+export function jumpToRequest() {
+  const panel = document.getElementById("request");
+  panel?.focus({ preventScroll: true });
+  panel?.scrollIntoView({
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+    block: "start",
+  });
+}
+export function Interest({
+  inline = false,
+  heading,
+  shop = false,
+  dog,
+  kind = "Adopt",
+  choices,
+  loading,
+  close,
+}) {
   const [result, set] = useState(null),
     [busy, wait] = useState(false),
     [error, report] = useState(""),
     [copied, copy] = useState(false);
   const request = useRef(crypto.randomUUID());
+  useEffect(() => {
+    if (inline && result) jumpToRequest();
+  }, [inline, result]);
   const service = ["Clinic", "Spa", "Cafe", "Boarding"].includes(kind);
   const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
   const contact = kind === "Contact";
@@ -38,6 +60,15 @@ export function Interest({ dog, kind = "Adopt", choices, loading, close }) {
     e.preventDefault();
     if (busy) return;
     const data = Object.fromEntries(new FormData(e.currentTarget));
+    if (shop) data.message = "Merchandise • " + data.message;
+    if (data.extra)
+      data.message =
+        (kind === "Cafe" ? "People" : "Dog") +
+        " • " +
+        data.extra +
+        " • " +
+        data.message;
+    if (data.detail) data.message = data.detail + " • " + data.message;
     wait(true);
     report("");
     try {
@@ -56,11 +87,8 @@ export function Interest({ dog, kind = "Adopt", choices, loading, close }) {
       wait(false);
     }
   }
-  return (
-    <Dialog
-      title={result ? "Request saved" : title}
-      close={() => !busy && close()}
-    >
+  const content = (
+    <>
       {result ? (
         <div className="stack">
           <p>
@@ -118,7 +146,7 @@ export function Interest({ dog, kind = "Adopt", choices, loading, close }) {
               </select>
             </label>
           )}
-          {choices && (
+          {choices && !inline && (
             <a href="/adopt" className="link">
               Browse dog profiles <ArrowUpRight size={18} />
             </a>
@@ -158,25 +186,69 @@ export function Interest({ dog, kind = "Adopt", choices, loading, close }) {
               min={today}
             />
           )}
-          <label>
-            {dog
-              ? "What would a day with " + dog.name + " look like?"
-              : {
-                  Adopt: "Tell us about your home and daily routine",
-                  Contact: "How can we help?",
-                  Cafe: "Party size, number of dogs and preferred time",
-                  Clinic:
-                    "Dog’s name and preferred time. Leave medical details out.",
-                  Spa: "Dog’s size, coat and grooming needs",
-                  Boarding: "Tell us about your dog’s daily routine",
-                  Volunteer: "What can you help with and when?",
-                  Foster: "Tell us about your home and availability",
-                }[kind]}
+          {service && kind !== "Boarding" && (
+            <label>
+              {kind === "Cafe"
+                ? "Preferred time"
+                : kind === "Spa"
+                  ? "Grooming interest"
+                  : "Visit type"}
+              <select name="detail" defaultValue="">
+                <option value="">Flexible</option>
+                {{
+                  Cafe: ["Morning", "Afternoon", "Evening"],
+                  Spa: [
+                    "Bath and brush",
+                    "Coat trim",
+                    "Nail care",
+                    "First groom",
+                  ],
+                  Clinic: ["First visit", "Routine check-up", "Follow-up"],
+                }[kind].map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {service &&
+            (kind === "Cafe" ? (
+              <Field
+                label="People (optional)"
+                type="number"
+                min="1"
+                max="99"
+                name="extra"
+                required={false}
+              />
+            ) : (
+              <Field
+                label="Dog’s name (optional)"
+                maxLength={35}
+                name="extra"
+                required={false}
+              />
+            ))}
+          <label className="longField">
+            {shop
+              ? "Which item or order can we help with?"
+              : dog
+                ? "What would a day with " + dog.name + " look like?"
+                : {
+                    Adopt: "Tell us about your home and daily routine",
+                    Contact: "How can we help?",
+                    Cafe: "Tell us about your group, dogs and seating needs",
+                    Clinic:
+                      "Preferred time and access needs. Leave medical details out.",
+                    Spa: "Dog’s size, coat and grooming needs",
+                    Boarding: "Tell us about your dog’s daily routine",
+                    Volunteer: "What can you help with and when?",
+                    Foster: "Tell us about your home and availability",
+                  }[kind]}
             <textarea
               name="message"
               required
               minLength={10}
-              maxLength={1200}
+              maxLength={service || shop ? 1100 : 1200}
               placeholder="At least 10 characters"
             />
           </label>
@@ -196,6 +268,37 @@ export function Interest({ dog, kind = "Adopt", choices, loading, close }) {
         </form>
       )}
       {error && <p role="alert">{error}</p>}
+    </>
+  );
+  const label = result ? "Request saved" : heading || title;
+  return inline ? (
+    <div
+      id="request"
+      className="requestPanel"
+      tabIndex={-1}
+      aria-labelledby="requestTitle"
+    >
+      <h2 id="requestTitle" aria-live="polite">
+        {label}
+      </h2>
+      {content}
+      {result && (
+        <button
+          className="link"
+          onClick={() => {
+            request.current = crypto.randomUUID();
+            set(null);
+            report("");
+            copy(false);
+          }}
+        >
+          Start another request <ArrowRight size={18} />
+        </button>
+      )}
+    </div>
+  ) : (
+    <Dialog title={label} close={() => !busy && close()}>
+      {content}
     </Dialog>
   );
 }
@@ -229,6 +332,11 @@ export function Tracking() {
         <p>
           For adoption, Animal Police and dog services. For merchandise, use
           Track order in the <a href="/merchandise">shop</a>.
+        </p>
+        <p>
+          Use the AD- reference shown after submission and the same email
+          address. Your last reference on this device will appear below. You can
+          replace it to check a different request.
         </p>
         <form className="stack" onSubmit={track}>
           <Field
@@ -424,7 +532,6 @@ export function Dogs({ state, home = false, onlySaved = false }) {
   );
 }
 export function Profile({ id, state }) {
-  const [apply, show] = useState(false);
   const dog = state.dogs.find((d) => d.id === id);
   useEffect(() => {
     if (dog) document.title = dog.name + " | Ohh My Dog India";
@@ -464,7 +571,7 @@ export function Profile({ id, state }) {
                 </div>
               ))}
             </dl>
-            <button className="primary" onClick={() => show(true)}>
+            <button className="primary" onClick={jumpToRequest}>
               Apply to adopt <ArrowRight />
             </button>
             <p className="demo">
@@ -476,7 +583,6 @@ export function Profile({ id, state }) {
           </div>
         </div>
       )}
-      {apply && <Interest dog={dog} close={() => show(false)} />}
     </section>
   );
 }
