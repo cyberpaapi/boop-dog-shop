@@ -485,8 +485,45 @@ footer .logo.brand {
 .intro .actions {
   margin-top: 28px;
 }
+.introPhotos {
+  position: relative;
+  aspect-ratio: 1.15;
+}
+.weeBreak {
+  position: absolute;
+  right: 3%;
+  bottom: -2%;
+  width: 49%;
+  margin: 0;
+  padding: 1.5%;
+  background: var(--white);
+  border-radius: 5px;
+  transform: rotate(9deg);
+  box-shadow: 0 12px 24px #71312a24, 0 2px 5px #71312a14;
+}
+.weeBreak::before {
+  content: "";
+  position: absolute;
+  width: 42%;
+  height: 9%;
+  top: -4%;
+  left: 29%;
+  transform: rotate(-5deg);
+  background: #ffce35d9;
+}
+.weeBreak img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.weeBreak figcaption {
+  text-align: center;
+  font: 400 clamp(16px, 1.85vw, 32px)/1.25 var(--font-display);
+  padding-block: 4% 1%;
+}
 .dream {
   position: relative;
+  width: 89%;
   transform: rotate(-12deg);
 }
 .dream picture {
@@ -788,16 +825,30 @@ footer .logo.brand {
   .intro .actions {
     margin-top: 20px;
   }
+  .introPhotos {
+    width: min(100%, 440px);
+    aspect-ratio: 1;
+    margin-bottom: 16px;
+  }
+  .weeBreak {
+    width: 54%;
+    right: 4%;
+    bottom: 2%;
+  }
+  .weeBreak figcaption {
+    font-size: clamp(16px, 4.6vw, 23px);
+  }
   .dream {
-    width: min(56%, 248px);
+    left: 9%;
+    width: 47%;
     transform: rotate(18deg);
   }
   .dream img {
     aspect-ratio: 558/1024;
   }
   .snores {
-    top: 68%;
-    left: 103%;
+    top: 31%;
+    left: -18%;
     font-size: 40px;
     transform: rotate(-28deg);
   }

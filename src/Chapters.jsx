@@ -24,16 +24,28 @@ export function Intro({ Portrait }) {
   return (
     <section className="intro chapter" id="about">
       <div className="container">
-        <div className="dream">
-          <Portrait
-            slug="dream"
-            alt="A golden puppy asleep on its back with its paws in the air"
-          />
-          <div className="snores" aria-hidden="true">
-            <span>z</span>
-            <span>z</span>
-            <span>z</span>
+        <div className="introPhotos">
+          <div className="dream">
+            <Portrait
+              slug="dream"
+              alt="A golden puppy asleep on its back with its paws in the air"
+            />
+            <div className="snores" aria-hidden="true">
+              <span>z</span>
+              <span>z</span>
+              <span>z</span>
+            </div>
           </div>
+          <figure className="weeBreak">
+            <img
+              src="/pee.webp"
+              alt="A beagle lifting a leg beside a red fire hydrant"
+              width="621"
+              height="621"
+              loading="lazy"
+            />
+            <figcaption>On a wee break</figcaption>
+          </figure>
         </div>
         <div className="chapterWords">
           <h2>
@@ -493,6 +505,16 @@ export function animateChapters(root) {
           duration: 1.3,
         },
         0,
+      );
+      travel(panel, "68%", "10%").from(
+        panel.querySelector(".weeBreak"),
+        {
+          yPercent: 65,
+          xPercent: -18,
+          scale: 0.76,
+          rotation: -17,
+          ease: "back.out(1.3)",
+        },
       );
       travel(panel, "70%", "-20%").from(
         all(panel, ".snores span"),

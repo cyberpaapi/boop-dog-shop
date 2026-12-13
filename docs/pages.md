@@ -40,7 +40,7 @@ The dog directory, saved list, adoption guide and profiles also accept applicati
 ## The homepage in motion
 
 1. **Puppies first.** Move the pointer to tilt Chutney’s head, tap his nose for a heart or scroll to move closer.
-2. **Meet the team.** The sleeping puppy turns into view. The introduction explains how Ohh My Dog India helps families before and after adoption.
+2. **Meet the team.** The sleeping puppy turns into view, followed by a snapshot of a beagle taking a wee break at a fire hydrant. The introduction explains how Ohh My Dog India helps families before and after adoption.
 3. **Meet the pups.** Four portraits lead to profiles. Hearts save dogs on this device.
 4. **Find your pace.** Choose Quiet days, Daily walks or Long adventures. Browse available dogs in the corresponding energy group. Each portrait opens a profile.
 5. **Ohh My Dog Clinic.** The view pulls back from the collie’s nose. A heartbeat draws a heart as the visit details appear.
