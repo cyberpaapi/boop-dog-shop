@@ -15,7 +15,7 @@ The dog directory, saved list, adoption guide and profiles also accept applicati
 
 | Page | What visitors see and do | What staff receive |
 | --- | --- | --- |
-| **Ohh My Dog India** · `/` | Meet Chutney and a sleeping puppy, learn about the team, browse available dogs and find a match by activity level. Four service sections, a product selection and Contact us follow. | Applications linked to a particular dog. |
+| **Ohh My Dog India** · `/` | Meet Chutney and a beagle, learn about the team, browse available dogs and find a match by activity level. Four service sections, a product selection and Contact us follow. | Applications linked to a particular dog. |
 | **Merchandise** · `/merchandise` | Browse Walk, Play, Dine and Rest, search, save gear, share a product, build a bag and place a cash-on-delivery order. In *Caught in the act*, a dog mid-squat leads straight to the poop bags. | An order with a shipping address, product prices at checkout, quantities and a calculated total. Stock changes at checkout. |
 | **Ohh My Dog Clinic** · `/clinic` | Ask for a visit. Enter a preferred date, time and the dog's name. Leave medical details out. | A clinic enquiry to review. The form cannot provide medical advice or emergency help. |
 | **Ohh My Dog Spa** · `/spa` | Plan a groom. Share a date, size, coat type and anything that helps the dog feel comfortable. | A grooming enquiry so the team can discuss the service, time and price. |
@@ -40,7 +40,7 @@ The dog directory, saved list, adoption guide and profiles also accept applicati
 ## The homepage in motion
 
 1. **Puppies first.** Move the pointer to tilt Chutney’s head, tap his nose for a heart or scroll to move closer.
-2. **Meet the team.** The sleeping puppy turns into view, followed by a snapshot of a beagle taking a wee break at a fire hydrant. The introduction explains how Ohh My Dog India helps families before and after adoption.
+2. **Meet the team.** The camera pulls back from a seated beagle as a snapshot of the same dog taking a wee break at a hydrant slides in. The introduction explains how Ohh My Dog India helps families before and after adoption.
 3. **Meet the pups.** Four portraits lead to profiles. Hearts save dogs on this device.
 4. **Find your pace.** Choose Quiet days, Daily walks or Long adventures. Browse available dogs in the corresponding energy group. Each portrait opens a profile.
 5. **Ohh My Dog Clinic.** The view pulls back from the collie’s nose. A heartbeat draws a heart as the visit details appear.

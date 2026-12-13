@@ -20,21 +20,19 @@ const rhythms = [
   ["High", "Long adventures", PawPrint],
 ];
 
-export function Intro({ Portrait }) {
+export function Intro() {
   return (
     <section className="intro chapter" id="about">
       <div className="container">
         <div className="introPhotos">
-          <div className="dream">
-            <Portrait
-              slug="dream"
-              alt="A golden puppy asleep on its back with its paws in the air"
+          <div className="sittingBeagle">
+            <img
+              src="/beagle-sit.webp"
+              alt="A seated beagle tilting his head and looking right at you"
+              width="1086"
+              height="1448"
+              loading="lazy"
             />
-            <div className="snores" aria-hidden="true">
-              <span>z</span>
-              <span>z</span>
-              <span>z</span>
-            </div>
           </div>
           <figure className="weeBreak">
             <img
@@ -49,9 +47,9 @@ export function Intro({ Portrait }) {
         </div>
         <div className="chapterWords">
           <h2>
-            You stayed up
-            <br /> looking. <br />
-            <em>He didn’t.</em>
+            Who, me?
+            <br />
+            <em>What hydrant?</em>
           </h2>
           <p>
             We’re Ohh My Dog India. We help families meet puppies and dogs in
@@ -496,31 +494,22 @@ export function animateChapters(root) {
     enter.from(words, { y: 44, opacity: 0, stagger: 0.085 }, 0);
     if (panel.classList.contains("intro")) {
       enter.from(
-        panel.querySelector(".dream picture"),
+        panel.querySelector(".sittingBeagle"),
         {
-          rotation: 42,
-          scale: 1.52,
-          yPercent: 12,
-          xPercent: -22,
+          scale: 1.45,
+          transformOrigin: "50% 24%",
+          xPercent: 5,
           duration: 1.3,
         },
         0,
       );
-      travel(panel, "68%", "10%").from(
-        panel.querySelector(".weeBreak"),
-        {
-          yPercent: 65,
-          xPercent: -18,
-          scale: 0.76,
-          rotation: -17,
-          ease: "back.out(1.3)",
-        },
-      );
-      travel(panel, "70%", "-20%").from(
-        all(panel, ".snores span"),
-        { y: 45, rotation: 24, opacity: 0, scale: 0.14, stagger: 0.35 },
-        0,
-      );
+      travel(panel, "68%", "10%").from(panel.querySelector(".weeBreak"), {
+        yPercent: 65,
+        xPercent: -18,
+        scale: 0.76,
+        rotation: -17,
+        ease: "back.out(1.3)",
+      });
     }
     if (panel.classList.contains("match")) {
       enter

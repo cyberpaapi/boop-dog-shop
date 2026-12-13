@@ -458,7 +458,7 @@ export default function Site() {
   const page = !route ? (
     <>
       <Hero paused={paused} pause={pause} />
-      <Intro Portrait={Portrait} />
+      <Intro />
       <Dogs state={state} home />
       <Match dogs={state.dogs} />
       <Showcases services={services} Portrait={Portrait} />

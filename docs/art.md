@@ -6,7 +6,8 @@ The dog and product imagery is generated with ImageGen. The gold logo in `public
 | --- | --- |
 | retro, lilac, mint, sun | Campaign panels, approximately 1922 × 818 px. Leave the left side open. Each has a separate -mobile.webp portrait at 551 × 691 px. Update the nose position variables in src/style.css if the composition changes. |
 | chutney, chutney-mobile | Transparent desktop cutout at 1254 × 1254 and a separate close phone portrait at 850 × 1062. The background, lettering, curves and animated stars live in the site. Adjust the nose button in src/site.css. |
-| dream, dream-mobile | Separate horizontal and vertical transparent portraits for the introduction. Keep enough room for the paws, ears and animated sleep lettering. |
+| beagle-sit, pee | Two poses of the same beagle in the introduction. The seated portrait is transparent. The turquoise background and floor shadow are CSS. Keep both paws clear of the hydrant snapshot. |
+| dream, dream-mobile | Previous sleeping puppy portraits, retained as alternate campaign assets. |
 | biscuit, chutney-card, ladoo, pepper | Square dog portraits. Toto and Mango reuse walk and sock. Replace the demo dogs in the staff panel with approved, accurate photos for real listings. |
 | clinic, spa, cafe, boarding | Each has a 783 × 486 landscape and 551 × 691 phone portrait. Use the -mobile.webp suffix. |
 | animal-police | 1400 × 788 street portrait and separate 850 × 1062 phone picture. |
@@ -87,6 +88,12 @@ Wide landscape 16:9 photograph. Professional heartwarming animal welfare editori
 ### causePhone
 
 Portrait orientation 4:5 beautiful editorial cover photo. A very expressive small young black-and-tan Indian street dog with adorable eyebrows and big brown eyes, sitting on a street in a Mumbai neighborhood against a softly blurred turquoise wall with coral pink painted block stripes. Warm afternoon light. Puppy is looking straight up into the camera and raising one paw, optimistic smile, soft rim lighting on big ears. Photograph from right above with a slight fisheye lens perspective. Real dog and detailed fur. No humans, no text.
+
+### Sitting beagle
+
+Built-in ImageGen with pee.webp as the reference and transparency enabled.
+
+Make a photoreal studio cutout of the exact same tricolor beagle in the reference, posing for his portrait just before that fire hydrant photo. Now this one dog is sitting upright on his haunches, entire body squarely facing the viewer, looking straight into the camera with big warm brown eyes and an innocent, slightly inquisitive expression, mouth closed and head cocked a little to one side. Keep his exact tan head, slim white forehead blaze leading to a white muzzle, caramel floppy ears, black saddle, white chest and legs, black nose, his age and his proportions. Camera just above the dog's eye height, close, with a slightly wide-angle editorial lens for a big expressive face. Show both front paws safely inside the frame, firmly planted on the ground. Crisp detailed fur, natural studio lighting matching the reference, eye catchlights and soft highlights on the nose. Make the dog fill a vertical portrait from ears to paws with a little clear padding on all sides. Isolate on a genuinely transparent background for compositing onto a turquoise website. No props, no hydrant, no collar, no text, no floor, no other animals and no graphics.
 
 ### Sleeping puppy
 

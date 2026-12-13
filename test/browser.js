@@ -90,6 +90,7 @@ try {
       ).a > 1.08,
   );
   assert.equal(await page.$("main .cause"), null);
+  assert.ok(await page.$('.sniff + .intro img[src="/beagle-sit.webp"]'));
   assert.ok(await page.$('.sniff + .intro img[src="/pee.webp"]'));
   assert.equal(await page.$$eval(".careChapter", (nodes) => nodes.length), 4);
   assert.equal(
