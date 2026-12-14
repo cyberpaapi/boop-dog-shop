@@ -23,6 +23,15 @@ The dog directory, saved list, adoption guide and profiles also accept applicati
 | **Ohh My Dog Boarding** · `/boarding` | Request a stay and describe the dog's daily routine. Check-out must follow check-in. Boarding stays within the main India site. | A date range and care notes for checking availability. |
 | **Animal Police** · `/animal-police` | Follow the independent initiative link in the menu or footer. Offer a temporary home or volunteer time for adoption outreach. | Separate Foster and Volunteer applications. The demo has no emergency dispatch or donation intake. |
 
+## Things to try
+
+- In the dog directory, filter by energy and select **Surprise me**. Pick **My story** under any portrait. Save a few dogs to compare them side by side. On a profile, choose a conversation starter or copy its link.
+- Tap the thought bubble over a service portrait. Follow the second link below the heading to the planner. Clinic builds a question list, Spa offers prompts by coat, Cafe counts guests and dogs, and Boarding keeps a packing list in your browser. Choose the planner action to fill the editable message. You still need to consent and submit it.
+- On Animal Police, choose a time commitment to start a volunteer or foster application. Only an explicit submission creates a request.
+- Choose an enquiry topic in Contact us. Orders have a direct link to the shop lookup. Track request explains how each stage works.
+- Merchandise includes First walk, Play break and Dinner & a nap kits. Add the available items together or open them individually. The current price of each item applies.
+- Staff can filter requests and dogs by status. Shift notes show queue counts and link to published items with three or fewer left.
+
 ## Supporting pages
 
 | Destination | How it works |
@@ -43,12 +52,13 @@ The dog directory, saved list, adoption guide and profiles also accept applicati
 2. **Meet the team.** The camera pulls back from a seated beagle as a snapshot of the same dog taking a wee break at a hydrant slides in. The introduction explains how Ohh My Dog India helps families before and after adoption.
 3. **Meet the pups.** Four portraits lead to profiles. Hearts save dogs on this device.
 4. **Find your pace.** Choose Quiet days, Daily walks or Long adventures. Browse available dogs in the corresponding energy group. Each portrait opens a profile.
-5. **Ohh My Dog Clinic.** The view pulls back from the collie’s nose. A heartbeat draws a heart as the visit details appear.
-6. **Ohh My Dog Spa.** A poodle rises through the bubbles. Open the grooming page to request a visit.
-7. **Ohh My Dog Cafe.** The camera moves from the cup to the dog in sunglasses as curls of steam appear.
-8. **Ohh My Dog Boarding.** The view drifts across a sleeping Labrador. The moon and stars settle in as the stay details appear.
-9. **Merchandise.** Four familiar moments pair a dog with an item. Tap a portrait to see the current product and price in the shop. The selection draws from published, in-stock products.
-10. **Contact us.** The page settles into a quiet form entry point. Messages appear in the staff panel under Requests → Contact. The demo does not send email.
+5. **First night home.** A snoozing puppy rolls into view. Choose Arrival, Bedtime or Morning for a small planning exercise and the homecoming checklist.
+6. **Ohh My Dog Clinic.** The view pulls back from the collie’s nose. A heartbeat draws a heart as the visit details appear.
+7. **Ohh My Dog Spa.** A poodle rises through the bubbles. Open the grooming page to request a visit.
+8. **Ohh My Dog Cafe.** The camera moves from the cup to the dog in sunglasses as curls of steam appear.
+9. **Ohh My Dog Boarding.** The view drifts across a sleeping Labrador. The moon and stars settle in as the stay details appear.
+10. **Merchandise.** Four familiar moments pair a dog with an item. Tap a portrait to see the current product and price in the shop. The selection draws from published, in-stock products.
+11. **Contact us.** The page settles into a quiet form entry point. Messages appear in the staff panel under Requests → Contact. The demo does not send email.
 
 The three-line menu provides direct links to each page. **Apply to adopt** (shortened to **Adopt** on phones) opens a dog selector and application without a required introduction. Animal Police remains outside the commercial sequence.
 

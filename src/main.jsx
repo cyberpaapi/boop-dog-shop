@@ -6,6 +6,7 @@ import "./style.css";
 import "./site.css";
 import "./chapters.css";
 import "./guide.css";
+import "./scenes.css";
 const path = location.pathname.replace(/\/$/, "");
 const shop =
   ["/shop", "/merchandise"].includes(path) ||

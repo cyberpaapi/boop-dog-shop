@@ -138,6 +138,9 @@ try {
     assert.equal(target[0], "/" + slug);
     assert.ok(target[1] <= 375);
   }
+  await scrollScene(".firstNight");
+  await button("Morning");
+  await text("Who’s got the lead?");
   await scrollScene(".quickShop");
   await page.waitForFunction(() =>
     [...document.querySelectorAll(".pick img")].every(
@@ -174,11 +177,24 @@ try {
   };
   await visit("/adopt");
   await page.waitForSelector(".pup");
+  await button("Low");
+  await button("Surprise me");
+  await text("Say hello to Ladoo");
+  await button("Reset filters");
   await page.type(".dogFilters input", "Chutney");
+  await click(".pupVoice");
+  await text("The other is on holiday.");
   await click(".likeDog");
   await visit("/saved");
   await page.waitForSelector('a[href="/adopt/chutney"]');
+  await page.waitForSelector(".comparison a[href='/adopt/chutney']");
+  await visit("/how-it-works");
+  await click(".welcomeHome .tinyList button");
+  await visit("/how-it-works");
+  await page.waitForSelector(".tinyList button[aria-pressed=true]");
   await visit("/adopt/chutney");
+  await button("First hello");
+  await text("Ask the carer where to meet");
   await click(".profile .primary");
   const enquiry = async (scope = "#request") => {
     for (const [name, value] of Object.entries({
@@ -211,6 +227,8 @@ try {
   };
   await track("Received");
   await visit("/contact");
+  await button("Visits");
+  await text("About visits");
   await button("Send a message");
   await enquiry();
   await button("Send message");
@@ -226,7 +244,55 @@ try {
     await page.waitForSelector(".pan img");
     await page.waitForSelector("#request form", { visible: true });
     assert.equal(await page.$("dialog"), null);
+    await click(".thought");
+    assert.notEqual(
+      await page.$eval(".thought", (el) => el.innerText),
+      "What’s on my mind?",
+    );
+    const containsNote = async (text) =>
+      page.waitForFunction(
+        (text) =>
+          document.querySelector("#request textarea").value.includes(text),
+        {},
+        text,
+      );
+    if (slug === "spa") {
+      await button("Curly");
+      await button("Use in my request");
+      await containsNote("curls");
+    }
+    if (slug === "clinic") {
+      await click("#planner .tinyList button");
+      await button("Add questions to request");
+      await containsNote("records");
+    }
+    if (slug === "animal-police") {
+      await button("A temporary home");
+      await button("Start a foster application");
+      await containsNote("temporary home");
+      await page.waitForSelector(
+        ".roles button:nth-child(2)[aria-pressed=true]",
+      );
+    }
+    if (slug === "boarding") {
+      await click("#planner .tinyList button");
+      await visit("/boarding");
+      await page.waitForSelector(
+        "#planner .tinyList button[aria-pressed=true]",
+      );
+    }
     if (slug === "cafe") {
+      await page.type("#request textarea", "Please bring water.");
+      await click('[aria-label="More people"]');
+      await button("Room to stretch");
+      await button("Use in my request");
+      await containsNote("3 people");
+      await containsNote("Room to stretch");
+      await containsNote("Please bring water.");
+      assert.equal(
+        await page.$eval("#request [name=extra]", (el) => el.value),
+        "3",
+      );
       await page.type("#request [name=name]", "Cafe visitor");
       await button("Plan a cafe visit");
       assert.equal(
@@ -323,6 +389,14 @@ try {
   await page.type("input[name=password]", password);
   await button("Sign in");
   await text(reference);
+  await click(".staffBrief summary");
+  await text("requests in review");
+  await click(".staffStages button:nth-child(2)");
+  await click(".staffStages button:first-child");
+  await page.select(".filters select", "Cafe");
+  await click(".record");
+  await text("Room to stretch");
+  await click("dialog [aria-label=Close]");
   await page.select(".filters select", "Contact");
   await text("Test applicant");
   await page.select(".filters select", "Adopt");
@@ -363,6 +437,20 @@ try {
   assert.match(
     await page.$eval("dialog h2", (el) => el.innerText),
     /Poop Bags/,
+  );
+  await visit("/merchandise?track=1");
+  await page.waitForSelector("dialog [name=id]");
+  await click("dialog [aria-label=Close]");
+  await button("Play break");
+  await click(".kitScene .primary");
+  await text("Subtotal");
+  await page.waitForFunction(() =>
+    ["Zoomies Ball", "Mint Twist Tug"].every((s) =>
+      document.querySelector("dialog").innerText.includes(s),
+    ),
+  );
+  console.log(
+    "First-night guide, filters, profile prompts, planners, contact topics, tracking link, kit and staff filters passed.",
   );
   assert.deepEqual(errors, []);
   console.log(

@@ -1,3 +1,5 @@
+import { Snapshot, subjects } from "./PupScenes";
+import { DogFinder, Meeting, Shortlist, StatusHelp, PupVoice } from "./DogLife";
 import React, { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
@@ -27,6 +29,9 @@ export function jumpToRequest() {
   });
 }
 export function Interest({
+  draft,
+  subject,
+  onSubject,
   inline = false,
   heading,
   shop = false,
@@ -41,6 +46,56 @@ export function Interest({
     [error, report] = useState(""),
     [copied, copy] = useState(false);
   const request = useRef(crypto.randomUUID());
+  const form = useRef();
+  const [filled, feedback] = useState("");
+  const previous = useRef("");
+  useEffect(() => {
+    const field = form.current?.elements.message;
+    if (previous.current && field?.value.startsWith(previous.current)) {
+      field.value = field.value.slice(previous.current.length).trim();
+      previous.current = "";
+      feedback("");
+    }
+    if (result && result.kind !== kind) {
+      set(null);
+      request.current = crypto.randomUUID();
+      report("");
+      copy(false);
+    }
+  }, [kind]);
+  useEffect(() => {
+    if (!draft || busy) return;
+    if (result) {
+      set(null);
+      request.current = crypto.randomUUID();
+      report("");
+      copy(false);
+    }
+    const frame = requestAnimationFrame(() => {
+      const f = form.current;
+      if (!f) return;
+      const field = f.elements.message;
+      const old = field.value.trim();
+      const base =
+        previous.current && old.startsWith(previous.current)
+          ? old.slice(previous.current.length).trim()
+          : old;
+      const combined = [draft.note, base].filter(Boolean).join("\n");
+      if (combined.length > field.maxLength) {
+        feedback(
+          "Your message is too long to add this. Shorten it and try again.",
+        );
+      } else {
+        field.value = combined;
+        previous.current = draft.note;
+        if (draft.people) f.elements.extra.value = draft.people;
+        feedback("Details added. You can edit your message below.");
+      }
+      jumpToRequest();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [draft]);
+
   useEffect(() => {
     if (inline && result) jumpToRequest();
   }, [inline, result]);
@@ -60,6 +115,7 @@ export function Interest({
     e.preventDefault();
     if (busy) return;
     const data = Object.fromEntries(new FormData(e.currentTarget));
+    if (subject) data.message = subject + " • " + data.message;
     if (shop) data.message = "Merchandise • " + data.message;
     if (data.extra)
       data.message =
@@ -120,7 +176,26 @@ export function Interest({
           </a>
         </div>
       ) : (
-        <form className="stack" onSubmit={submit}>
+        <form ref={form} className="stack" onSubmit={submit}>
+          {subject && (
+            <label className="longField">
+              About {subject.toLowerCase()}
+              <select
+                aria-label="Message topic"
+                value={subject}
+                onChange={(e) => onSubject(e.target.value)}
+              >
+                {subjects.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {filled && (
+            <strong className="longField" role="status">
+              {filled}
+            </strong>
+          )}
           <p className="notice">
             Demo form. Use sample details only.{" "}
             {service
@@ -248,7 +323,7 @@ export function Interest({
               name="message"
               required
               minLength={10}
-              maxLength={service || shop ? 1100 : 1200}
+              maxLength={service || shop || subject ? 1100 : 1200}
               placeholder="At least 10 characters"
             />
           </label>
@@ -286,6 +361,8 @@ export function Interest({
         <button
           className="link"
           onClick={() => {
+            feedback("");
+            previous.current = "";
             request.current = crypto.randomUUID();
             set(null);
             report("");
@@ -326,42 +403,56 @@ export function Tracking() {
     }
   }
   return (
-    <section className="container trackPage">
-      <div className="stack">
-        <h1>Track a request</h1>
-        <p>
-          For adoption, Animal Police and dog services. For merchandise, use
-          Track order in the <a href="/merchandise">shop</a>.
-        </p>
-        <p>
-          Use the AD- reference shown after submission and the same email
-          address. Your last reference on this device will appear below. You can
-          replace it to check a different request.
-        </p>
-        <form className="stack" onSubmit={track}>
-          <Field
-            label="Reference number"
-            name="id"
-            defaultValue={saved("application", "")}
-            maxLength={25}
-          />
-          <Field label="Email" name="email" type="email" />
-          <button className="primary" disabled={busy}>
-            Check status
-          </button>
-        </form>
-        {error && <p role="alert">{error}</p>}
-        {row && (
-          <div className="notice" role="status">
-            <strong>
-              {row.kind === "Adopt" ? "Adoption of " + row.subject : row.kind} •{" "}
-              {row.status}
-            </strong>
-            <p>Updated {new Date(row.updated).toLocaleString("en-IN")}</p>
+    <>
+      <section className="tracking">
+        <div className="container trackLayout">
+          <div className="trackPage">
+            <div className="stack">
+              <h1>Track a request</h1>
+              <p>
+                For adoption, Animal Police and dog services. For merchandise,{" "}
+                <a href="/merchandise?track=1">look up an order</a>.
+              </p>
+              <p>
+                Use the AD- reference shown after submission and the same email
+                address. Your last reference on this device will appear below.
+                You can replace it to check a different request.
+              </p>
+              <form className="stack" onSubmit={track}>
+                <Field
+                  label="Reference number"
+                  name="id"
+                  defaultValue={saved("application", "")}
+                  maxLength={25}
+                />
+                <Field label="Email" name="email" type="email" />
+                <button className="primary" disabled={busy}>
+                  Check status
+                </button>
+              </form>
+              {error && <p role="alert">{error}</p>}
+              {row && (
+                <div className="notice" role="status">
+                  <strong>
+                    {row.kind === "Adopt"
+                      ? "Adoption of " + row.subject
+                      : row.kind}{" "}
+                    • {row.status}
+                  </strong>
+                  <p>Updated {new Date(row.updated).toLocaleString("en-IN")}</p>
+                  <StatusHelp row={row} />
+                </div>
+              )}
+            </div>
           </div>
-        )}
-      </div>
-    </section>
+          <Snapshot
+            scene="tracking"
+            caption={row ? "Found it!" : "On mail duty."}
+          />
+        </div>
+      </section>
+      <StatusHelp />
+    </>
   );
 }
 
@@ -409,11 +500,19 @@ function Like({ id, state }) {
 export function Dogs({ state, home = false, onlySaved = false }) {
   const [query, set] = useState(""),
     [size, pick] = useState("Any size"),
-    [stage, choose] = useState("Any age");
+    [stage, choose] = useState("Any age"),
+    [energy, change] = useState("Any energy");
+  function clear() {
+    set("");
+    pick("Any size");
+    choose("Any age");
+    change("Any energy");
+  }
   const { dogs, hearts, loading, error } = state;
   const matches = dogs.filter(
     (d) =>
       (!onlySaved || hearts.includes(d.id)) &&
+      (energy === "Any energy" || energy === d.energy) &&
       (size === "Any size" || d.size === size) &&
       (stage === "Any age" ||
         stage ===
@@ -469,6 +568,14 @@ export function Dogs({ state, home = false, onlySaved = false }) {
           </select>
         </div>
       )}
+      {!home && !onlySaved && !loading && !error && (
+        <DogFinder
+          matches={matches}
+          energy={energy}
+          change={change}
+          clear={clear}
+        />
+      )}
       {loading ? (
         <p>Finding the pack…</p>
       ) : error ? (
@@ -476,57 +583,47 @@ export function Dogs({ state, home = false, onlySaved = false }) {
           {error} <button onClick={state.refresh}>Retry</button>
         </p>
       ) : !matches.length ? (
-        <div className="stack">
-          <p>
-            {onlySaved
-              ? "Use the heart on a profile to save it here."
-              : "No matching dogs right now."}
-          </p>
-          {onlySaved ? (
-            <a className="primary" href="/adopt">
-              Meet the pups
-            </a>
-          ) : (
-            <button
-              onClick={() => {
-                set("");
-                pick("Any size");
-                choose("Any age");
-              }}
-            >
-              Clear filters
-            </button>
-          )}
-        </div>
+        onlySaved ? (
+          <Shortlist dogs={matches} />
+        ) : (
+          <div className="stack">
+            <p>No matching dogs right now.</p>
+            <button onClick={clear}>Clear filters</button>
+          </div>
+        )
       ) : (
-        <div className="doggrid">
-          {matches.slice(0, home ? 4 : undefined).map((d) => (
-            <article key={d.id} className="pup">
-              <a href={"/adopt/" + d.id}>
-                <div className="mug">
-                  <img
-                    width="620"
-                    height="620"
-                    src={d.image}
-                    alt={d.name + ", " + d.breed}
-                  />
-                </div>
-                <div className="row">
-                  <h3>{d.name}</h3>
-                  <ArrowUpRight />
-                </div>
-                <span>
-                  {age(d.months)} • {d.sex}
-                </span>
-                <small>
-                  <MapPin size={15} />
-                  {d.city}
-                </small>
-              </a>
-              <Like id={d.id} state={state} />
-            </article>
-          ))}
-        </div>
+        <>
+          <div className="doggrid">
+            {matches.slice(0, home ? 4 : undefined).map((d) => (
+              <article key={d.id} className="pup">
+                <a href={"/adopt/" + d.id}>
+                  <div className="mug">
+                    <img
+                      width="620"
+                      height="620"
+                      src={d.image}
+                      alt={d.name + ", " + d.breed}
+                    />
+                  </div>
+                  <div className="row">
+                    <h3>{d.name}</h3>
+                    <ArrowUpRight />
+                  </div>
+                  <span>
+                    {age(d.months)} • {d.sex}
+                  </span>
+                  <small>
+                    <MapPin size={15} />
+                    {d.city}
+                  </small>
+                </a>
+                <Like id={d.id} state={state} />
+                <PupVoice dog={d} />
+              </article>
+            ))}
+          </div>
+          {onlySaved && <Shortlist dogs={matches} />}
+        </>
       )}
     </section>
   );
@@ -547,41 +644,44 @@ export function Profile({ id, state }) {
       ) : !dog ? (
         <p>{state.error || "This profile isn’t available."}</p>
       ) : (
-        <div className="duo">
-          <div className="profilePhoto">
-            <img src={dog.image} alt={dog.name} />
-            <Like state={state} id={id} />
+        <>
+          <div className="duo">
+            <div className="profilePhoto">
+              <img src={dog.image} alt={dog.name} />
+              <Like state={state} id={id} />
+            </div>
+            <div className="stack">
+              <h1>{dog.name}</h1>
+              <strong>
+                {dog.breed} • {dog.city}
+              </strong>
+              <p>{dog.story}</p>
+              <dl>
+                {[
+                  ["Age", age(dog.months)],
+                  ["Sex", dog.sex],
+                  ["Size", dog.size],
+                  ["Energy", dog.energy],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <button className="primary" onClick={jumpToRequest}>
+                Apply to adopt <ArrowRight />
+              </button>
+              <p className="demo">
+                Demo profile. No real adoption will take place.
+              </p>
+              <a href="/how-it-works" className="link">
+                How adoption works <ArrowUpRight size={18} />
+              </a>
+            </div>
           </div>
-          <div className="stack">
-            <h1>{dog.name}</h1>
-            <strong>
-              {dog.breed} • {dog.city}
-            </strong>
-            <p>{dog.story}</p>
-            <dl>
-              {[
-                ["Age", age(dog.months)],
-                ["Sex", dog.sex],
-                ["Size", dog.size],
-                ["Energy", dog.energy],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-            <button className="primary" onClick={jumpToRequest}>
-              Apply to adopt <ArrowRight />
-            </button>
-            <p className="demo">
-              Demo profile. No real adoption will take place.
-            </p>
-            <a href="/how-it-works" className="link">
-              How adoption works <ArrowUpRight size={18} />
-            </a>
-          </div>
-        </div>
+          <Meeting dog={dog} others={state.dogs} />
+        </>
       )}
     </section>
   );

@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import { Planner, plans } from "./PupScenes";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -269,8 +270,23 @@ const guides = {
     ],
   },
 };
-export function Guide({ topic, kind, intro, setKind, dog, choices, loading }) {
+export function Guide({
+  subject,
+  onSubject,
+  topic,
+  kind,
+  intro,
+  setKind,
+  dog,
+  choices,
+  loading,
+}) {
   const g = guides[topic];
+  const [draft, setDraft] = useState(null);
+  function addNote(note, role, people) {
+    if (topic === "welfare") setKind(role);
+    setDraft({ note, people });
+  }
   return (
     <section
       className={"visitGuide guide-" + topic}
@@ -311,7 +327,10 @@ export function Guide({ topic, kind, intro, setKind, dog, choices, loading }) {
           )}
           <Interest
             inline
-            key={kind + (dog?.id || "")}
+            key={dog?.id || "request"}
+            draft={draft}
+            subject={subject}
+            onSubject={onSubject}
             kind={kind}
             heading={
               g.heading || (topic === "contact" ? "Send a message" : undefined)
@@ -322,6 +341,7 @@ export function Guide({ topic, kind, intro, setKind, dog, choices, loading }) {
             shop={topic === "shop"}
           />
         </div>
+        {plans[topic] && <Planner topic={topic} addNote={addNote} />}
         {g.faq && (
           <div className="visitFAQ questions">
             <h2>Common questions</h2>

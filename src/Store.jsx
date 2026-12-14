@@ -1,3 +1,5 @@
+import { Kits } from "./DogLife";
+import { NextStops } from "./PupScenes";
 import React, { useState, useEffect, useRef } from "react";
 import {
   ArrowUpRight,
@@ -250,7 +252,10 @@ export default function Store() {
       setProducts(fresh);
       if (first === true) {
         const id = new URLSearchParams(location.search).get("product");
-        if (id) {
+        if (location.search === "?track=1") {
+          open("Track order");
+          history.replaceState(null, "", "/merchandise");
+        } else if (id) {
           const selected = fresh.find((p) => p.id === id);
           if (selected) details(selected);
           else {
@@ -510,6 +515,19 @@ export default function Store() {
             </button>
           )}
         </section>
+        <Kits
+          list={list}
+          full={full}
+          details={details}
+          add={(kit) => {
+            put((prev) => {
+              const next = { ...prev };
+              for (const p of kit) next[p.id] = (next[p.id] || 0) + 1;
+              return next;
+            });
+            open("Bag");
+          }}
+        />
         <section className="questions">
           <div className="container">
             <h2>Dog parent questions</h2>
@@ -527,6 +545,7 @@ export default function Store() {
           </div>
         </section>
         <Guide topic="shop" kind="Contact" />
+        <NextStops topic="merchandise" />
       </main>
       <footer>
         <div className="container row">

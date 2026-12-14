@@ -199,11 +199,15 @@ function RecordEditor({ item, dogs, close, refresh }) {
 export default function Intake({ data, tab, refresh }) {
   const [item, show] = useState(null),
     [query, set] = useState(""),
-    [kind, filter] = useState("All");
+    [kind, filter] = useState("All"),
+    [phase, changePhase] = useState("All");
   const dogs = tab === "Dogs";
-  const rows = (dogs ? data.dogs : data.applications).filter(
+  const records = dogs ? data.dogs : data.applications;
+  const phases = new Set(["All", ...records.map((row) => row.status), phase]);
+  const rows = records.filter(
     (r) =>
       (kind === "All" || r.kind === kind) &&
+      (phase === "All" || r.status === phase) &&
       [r.name, r.id, r.subject, r.email, r.status, r.city, r.breed, r.kind]
         .join(" ")
         .toLowerCase()
@@ -252,9 +256,24 @@ export default function Intake({ data, tab, refresh }) {
           </select>
         )}
       </div>
+      <div
+        className="pickRow staffStages"
+        role="group"
+        aria-label="Filter by status"
+      >
+        {[...phases].map((s) => (
+          <button
+            key={s}
+            aria-pressed={s === phase}
+            onClick={() => changePhase(s)}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
       {!rows.length && (
         <p className="notice">
-          {query || kind !== "All"
+          {query || kind !== "All" || phase !== "All"
             ? "No matches."
             : dogs
               ? "Add the first dog."

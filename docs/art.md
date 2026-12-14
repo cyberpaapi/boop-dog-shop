@@ -6,8 +6,9 @@ The dog and product imagery is generated with ImageGen. The gold logo in `public
 | --- | --- |
 | retro, lilac, mint, sun | Campaign panels, approximately 1922 × 818 px. Leave the left side open. Each has a separate -mobile.webp portrait at 551 × 691 px. Update the nose position variables in src/style.css if the composition changes. |
 | chutney, chutney-mobile | Transparent desktop cutout at 1254 × 1254 and a separate close phone portrait at 850 × 1062. The background, lettering, curves and animated stars live in the site. Adjust the nose button in src/site.css. |
+| studio, friends | Two 1254 px square photo sheets, each with four portraits. The Snapshot component selects a quadrant using CSS. Keep the gutters empty and the seams at 50%. |
 | beagle-sit, pee | Two poses of the same beagle in the introduction. The seated portrait is transparent. The turquoise background and floor shadow are CSS. Keep both paws clear of the hydrant snapshot. |
-| dream, dream-mobile | Previous sleeping puppy portraits, retained as alternate campaign assets. |
+| dream, dream-mobile | Separate sleeping puppy portraits for the First night home chapter. |
 | biscuit, chutney-card, ladoo, pepper | Square dog portraits. Toto and Mango reuse walk and sock. Replace the demo dogs in the staff panel with approved, accurate photos for real listings. |
 | clinic, spa, cafe, boarding | Each has a 783 × 486 landscape and 551 × 691 phone portrait. Use the -mobile.webp suffix. |
 | animal-police | 1400 × 788 street portrait and separate 850 × 1062 phone picture. |
@@ -18,6 +19,22 @@ The dog and product imagery is generated with ImageGen. The gold logo in `public
 The most useful client asset is an approved catalogue with accurate product photos, names, dimensions, prices and stock. New store uploads remain local to the server. Change the seed and bundled photos separately if future fresh installations should use them.
 
 ## Generation prompts
+
+### Studio and friends
+
+Created with the built-in ImageGen tool. Preserve the quadrant order when updating the WebP files.
+
+**Studio**
+
+Create a square photographic contact sheet, an exact TWO BY TWO grid, four equally sized SQUARE editorial dog photographs. Edge-to-edge without margins, gaps, dividers, borders, graphics, words or typography. Each quadrant is an independent glossy, sharply focused, brilliantly lit professional studio dog photograph, realistic fur, humorous close wide-angle composition. Each face completely inside its own square. Same campaign, four different solid seamless bright coloured paper backdrops.
+Upper left: a gorgeous black and white real border collie with just one ear pointing up, inquisitive head cocked very far sideways, pressing its enormous wet black nose close to the camera, wearing a bright coral red bandana. Mint seafoam background.
+Upper right: hilarious real fluffy white poodle after bathing, lots of foamy white suds forming a gigantic bubble mohawk on its head, curious direct eye contact, one little pink tongue peeping out, lilac backdrop, delicate soap bubbles catching light.
+Lower left: an adorable tiny real tan and white corgi with its chin sitting on the edge of a round yellow cafe table and two little paws on table, peering over at a single plain little dog biscuit in the shape of a bone on a sky blue saucer. Candy pink studio backdrop.
+Lower right: a goofy real golden labrador retriever wearing a sky-blue sleep mask pushed up onto his forehead, in the middle of a HUGE exaggerated sleepy yawn eyes scrunched shut above rumpled butter yellow bedding. Warm orange backdrop. All four studio photographs must be in an exact two by two grid. No text or logo.
+
+**Friends**
+
+Square professional studio photography contact sheet. Strictly TWO BY TWO exact 50/50 grid layout. Four equally sized SQUARE close-up dog photographs, no spaces, no borders, no words, graphics, text, logos, watermark or dividers anywhere. Glossy fashion editorial campaign real dogs, photoreal and charmingly quirky, crisp hair detail, sharp eyes, bright soft studio lighting, each photo fills one quadrant completely. Upper left photo: a real golden retriever holding a bright cherry red retro telephone receiver sideways very gently in mouth, curly phone cord hanging down on right, one eyebrow up, looking at camera against pastel peach backdrop. Upper right: intelligent real tan and white beagle dog wearing oversized round navy reading glasses peering down over the top of an open yellow mail envelope with only its nose above the envelope, plain vibrant turquoise studio backdrop. Lower left: a small real caramel indie puppy with huge pointy ears sitting inside an open plain brown cardboard moving box looking up, its two white paws hanging over edge of box. Bright sunshine yellow studio background. Lower right: two real young Indian indie dogs leaning affectionately against each other cheek to cheek, one has a black and white coat and one is honey gold, their eyes closed in delight smiling, soft lavender studio background. No people, no hands, no room details, no type.
 
 ### retro
 

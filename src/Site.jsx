@@ -1,3 +1,4 @@
+import { Homecoming } from "./DogLife";
 import React, { useRef, useState, useLayoutEffect } from "react";
 import {
   ArrowRight,
@@ -9,12 +10,14 @@ import {
 } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { plans, Thought, NextStops, ContactDesk } from "./PupScenes";
 import { Guide } from "./Guide";
 import { Logo } from "./Home";
 import { Navigation, Contact } from "./PortalNav";
 import { Dogs, jumpToRequest, Profile, Tracking, useDogs } from "./Adoption";
 import {
   Intro,
+  FirstNight,
   Match,
   Showcases,
   QuickShop,
@@ -274,6 +277,7 @@ function Cause() {
       <section className="cause">
         <div className="duo container">
           <div className="pan">
+            <Thought topic="welfare" />
             <Portrait
               slug="animal-police"
               alt="A young indie dog looking up from a Mumbai street"
@@ -331,8 +335,12 @@ function Service({ service: [slug, name, intro, action, description, alt] }) {
               {action}
               <ArrowRight size={20} />
             </button>
+            <a href="#planner" className="link">
+              {plans[slug].link} <ArrowUpRight size={19} />
+            </a>
           </div>
-          <div className="pan">
+          <div className="pan serviceHero">
+            <Thought topic={slug} />
             <Portrait slug={slug} alt={alt} priority />
           </div>
         </div>
@@ -385,6 +393,26 @@ function PageMotion({ children, ready, paused, featured }) {
       () => {
         const root = node.current;
         if (!route) animateChapters(root);
+        root
+          .querySelectorAll(
+            ".scene, .contactLayout, .trackLayout, .welcomeHome",
+          )
+          .forEach((section) => {
+            const photo = section.querySelector(".snapshot");
+            if (photo)
+              gsap.from(photo, {
+                scrollTrigger: {
+                  trigger: section,
+                  start: "clamp(top 97%)",
+                  end: "clamp(center 56%)",
+                  scrub: 0.4,
+                },
+                scale: 0.8,
+                rotation: section.classList.contains("plan-spa") ? 19 : -14,
+                yPercent: 9,
+                ease: "back.out(1.2)",
+              });
+          });
         const guide = root.querySelector(".visitGuide");
         if (guide)
           gsap.from(guide.querySelectorAll(".tipIcon"), {
@@ -435,7 +463,13 @@ function PageMotion({ children, ready, paused, featured }) {
     document.fonts.ready.then(() => {
       if (node.current) ScrollTrigger.refresh();
     });
-    return () => mm.revert();
+    // A story, planner or FAQ can move the scroll triggers further down the page.
+    const observer = new ResizeObserver(() => ScrollTrigger.refresh());
+    observer.observe(node.current);
+    return () => {
+      observer.disconnect();
+      mm.revert();
+    };
   }, [ready, paused, featured]);
   return (
     <main id="main" ref={node}>
@@ -445,6 +479,9 @@ function PageMotion({ children, ready, paused, featured }) {
 }
 export default function Site() {
   const state = useDogs();
+  const [subject, setSubject] = useState(
+    route === "/contact" ? "Adoption" : "",
+  );
   const [paused, pause] = useState(false);
   const items = useFeatured(!route);
   const service = services.find(([slug]) => route === "/" + slug);
@@ -461,6 +498,7 @@ export default function Site() {
       <Intro />
       <Dogs state={state} home />
       <Match dogs={state.dogs} />
+      <FirstNight Portrait={Portrait} />
       <Showcases services={services} Portrait={Portrait} />
       <QuickShop items={items} />
       <Contact />
@@ -472,11 +510,21 @@ export default function Site() {
   ) : route === "/applications" ? (
     <Tracking />
   ) : route === "/how-it-works" ? (
-    <Steps />
+    <>
+      <Steps />
+      <Homecoming />
+    </>
   ) : route === "/animal-police" ? (
     <Cause />
   ) : route === "/contact" ? (
-    <Contact page />
+    <ContactDesk
+      subject={subject}
+      onChange={setSubject}
+      onPick={(name) => {
+        setSubject(name);
+        jumpToRequest();
+      }}
+    />
   ) : service ? (
     <Service service={service} />
   ) : (
@@ -496,7 +544,12 @@ export default function Site() {
       <PageMotion ready={state.loading} paused={paused} featured={items.length}>
         {page}
         {(!route || route === "/contact") && (
-          <Guide topic="contact" kind="Contact" />
+          <Guide
+            topic="contact"
+            kind="Contact"
+            subject={subject}
+            onSubject={setSubject}
+          />
         )}
         {["/how-it-works", "/adopt", "/saved"].includes(route) && (
           <Guide
@@ -519,6 +572,9 @@ export default function Site() {
             choices={state.dogs}
           />
         )}
+        <NextStops
+          topic={route.startsWith("/adopt/") ? "profile" : route.slice(1)}
+        />
       </PageMotion>
       <footer>
         <div className="container">

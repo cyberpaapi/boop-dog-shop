@@ -8,6 +8,8 @@ A puppy and dog adoption site for Mumbai. Scroll through the introduction, adopt
 
 [Full desktop preview](docs/desktop.webp) | [Phone preview](docs/mobile.webp) | [Guide for coding agents](AGENTS.md) | [Image sources and replacement guide](docs/art.md)
 
+Try [a table for two and a dog](https://ohh-my-dog-india.vercel.app/cafe), [the adoption directory](https://ohh-my-dog-india.vercel.app/adopt) or [a first walk kit](https://ohh-my-dog-india.vercel.app/merchandise). Packing and homecoming checklists are saved on your device. Planner suggestions stay editable until the visitor submits a request.
+
 ## Vercel deployment
 
 The Vite build serves the storefront. The rewrites in `vercel.json` send API and upload requests to Express in `api/server.js`. Production uses Neon Postgres in Singapore and stores compressed public photos in the photos table. Local SQLite and production data are separate. Only use sample details in this demo. The staff area is at /admin.

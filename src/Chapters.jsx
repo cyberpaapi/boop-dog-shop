@@ -168,6 +168,70 @@ export function Match({ dogs }) {
   );
 }
 
+const homeMoments = [
+  [
+    "Arrival",
+    "The grand tour can wait.",
+    "Choose one quiet spot for a bowl, a bed and the homecoming committee. Ask the carer which familiar things can come along.",
+  ],
+  [
+    "Bedtime",
+    "The snoring starts here.",
+    "Where did your pup sleep last night? Ask about their bedtime routine and decide who’s on duty for late-night trips outside.",
+  ],
+  [
+    "Morning",
+    "Who’s got the lead?",
+    "Make a plan over breakfast. Agree who handles the first walk, who’s home at lunchtime and when to check in with the adoption team.",
+  ],
+];
+export function FirstNight({ Portrait }) {
+  const [index, choose] = useState(1);
+  const [, title, story] = homeMoments[index];
+  return (
+    <section className="chapter firstNight">
+      <div className="container midnight">
+        <div className="sleeping">
+          <Portrait
+            slug="dream"
+            alt="A golden puppy asleep on its back, paws in the air"
+          />
+          <div aria-hidden="true">
+            <i>z</i>
+            <i>z</i>
+            <i>z</i>
+          </div>
+        </div>
+        <div className="chapterWords">
+          <h2>First night home.</h2>
+          <div
+            className="pickRow"
+            role="group"
+            aria-label="First day with a dog"
+          >
+            {homeMoments.map(([label], i) => (
+              <button
+                key={label}
+                onClick={() => choose(i)}
+                aria-pressed={index === i}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div key={title} aria-live="polite" className="choiceCopy">
+            <h3>{title}</h3>
+            <p>{story}</p>
+          </div>
+          <a className="link" href="/how-it-works">
+            Plan the homecoming <ArrowUpRight size={18} />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const details = {
   clinic: [
     "Plan a visit",
@@ -510,6 +574,18 @@ export function animateChapters(root) {
         rotation: -17,
         ease: "back.out(1.3)",
       });
+    }
+    if (panel.classList.contains("firstNight")) {
+      enter.from(
+        panel.querySelector(".sleeping picture"),
+        { rotation: 40, scale: 1.35, yPercent: 16, duration: 1.4 },
+        0,
+      );
+      travel(panel, "74%", "0%").from(
+        all(panel, ".sleeping i"),
+        { opacity: 0, scale: 0.25, rotation: 35, y: 28, stagger: 0.35 },
+        0,
+      );
     }
     if (panel.classList.contains("match")) {
       enter

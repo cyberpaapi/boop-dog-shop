@@ -19,6 +19,7 @@ Preserve the established storefront on maintenance tasks. Aryan requests Hallmar
 | `src/Chapters.jsx`, `src/chapters.css` | Scroll scenes, adoption introduction, energy-based suggestions, individual service portraits, in-stock products and shared logo styles |
 | `src/PortalNav.jsx` | Full menu, direct adoption entry and contact enquiries |
 | `src/Adoption.jsx` | Directory, profiles, saved dogs, applications and request lookup |
+| `src/PupScenes.jsx`, `src/DogLife.jsx`, `src/scenes.css` | Service planners, photo sheets, adoption filters, comparison, kit suggestions, checklists and contact topic selection. |
 | `src/Guide.jsx`, `src/guide.css` | Inline forms, visit preparation, per-service questions and responsive layouts. Keep jump buttons attached to the visible form and retain the direct header application dialog. |
 | `src/Intake.jsx` | Staff request review and dog profile editor |
 | `server/adoption.js` | Additive migration, demo dogs, applications, status lookup and dog edits |
@@ -33,6 +34,8 @@ Preserve the established storefront on maintenance tasks. Aryan requests Hallmar
 | `server/api.js` | Public and authenticated endpoints, validation, uploads and state transitions |
 | `server/admin.js` | Local operator CLI for provisioning, resetting and removing staff |
 | `test/` | Node API tests and an isolated browser journey |
+
+A planner action fills the visible form and keeps user edits. Never submit a request from a planner or save personal information in a checklist. Keep kit product IDs aligned with the catalogue and use live stock and pricing. Support the local and reduced-motion experiences. When testing status changes, use the isolated browser test with sample records.
 
 ## Workflow
 
@@ -53,7 +56,7 @@ GET /api/dogs exposes available profiles. POST /api/applications validates conse
 
 Dog favourites and the latest application reference stay in this browser. Staff must keep all uploads public-safe. Do not publish applicant details, photos submitted for private review, login files or NGO certificates in the repository. Do not promise emergency help, automatic booking or tax deductions.
 
-The browser sends item IDs, quantities, expected prices and a retry UUID. The server validates stock and prices inside one immediate transaction, snapshots line items, computes shipping and deducts inventory. A matching retry returns the original order. Keep writes atomic. Never trust a total or admin flag supplied by a browser. A sale or cancellation increments the product version. Staff saves must continue rejecting stale versions. Never await inside the synchronous transaction helper.
+The browser sends item IDs, quantities, expected prices and a retry UUID. The server validates stock and prices inside one immediate transaction, snapshots line items, computes shipping and deducts inventory. A matching retry returns the original order. Keep writes atomic. Never trust a total or admin flag supplied by a browser. A sale or cancellation increments the product version. Staff saves must continue rejecting stale versions. Await database operations only inside the shared transaction helper.
 
 Valid transitions are Placed → Packed → Shipped → Delivered. Placed and Packed may move to Cancelled exactly once. Customers can only cancel Placed orders. Public tracking requires both email and the random order reference and omits the delivery address. Preserve the order snapshot when changing the catalogue.
 

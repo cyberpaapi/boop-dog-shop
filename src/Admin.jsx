@@ -1,3 +1,4 @@
+import { Snapshot } from "./PupScenes";
 import React, { useState, useEffect } from "react";
 import { api, saved, remember, Field, Dialog, Status, money } from "./common";
 import { Logo, categories } from "./Home";
@@ -294,19 +295,26 @@ export default function Admin() {
       </header>
       {error && <p role="alert">{error}</p>}
       {!data ? (
-        <form onSubmit={auth} className="stack login">
-          <h1>Staff login</h1>
-          <Field label="Username" name="name" autoComplete="username" />
-          <Field
-            type="password"
-            label="Password"
-            name="password"
-            autoComplete="current-password"
-          />
-          <button className="primary" disabled={busy}>
-            {busy ? "Connecting…" : "Sign in"}
-          </button>
-        </form>
+        <div className="staffWelcome">
+          <form onSubmit={auth} className="stack login">
+            <h1>Staff login</h1>
+            <p>
+              Review adoption requests, plan visits and manage orders. Use your
+              individual staff account.
+            </p>
+            <Field label="Username" name="name" autoComplete="username" />
+            <Field
+              type="password"
+              label="Password"
+              name="password"
+              autoComplete="current-password"
+            />
+            <button className="primary" disabled={busy}>
+              {busy ? "Connecting…" : "Sign in"}
+            </button>
+          </form>
+          <Snapshot scene="tracking" caption="On desk duty." />
+        </div>
       ) : (
         <>
           <div className="row">
@@ -354,6 +362,44 @@ export default function Admin() {
               </strong>
             </p>
           </div>
+          <details className="staffBrief">
+            <summary>
+              Shift notes ·{" "}
+              {data.products.filter((p) => p.active && p.stock <= 3).length}{" "}
+              low-stock items
+            </summary>
+            <p>
+              {data.applications.filter((r) => r.status === "In review").length}{" "}
+              requests in review ·{" "}
+              {data.applications.filter((r) => r.status === "Meeting").length}{" "}
+              at the meeting stage ·{" "}
+              {data.orders.filter((r) => r.status === "Packed").length} orders
+              packed.
+            </p>
+            <p>Published products with three or fewer left</p>
+            {data.products
+              .filter((p) => p.active && p.stock <= 3)
+              .map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => {
+                    choose("Products");
+                    search(p.name);
+                    show(p);
+                  }}
+                >
+                  {p.name} · {p.stock} left
+                </button>
+              ))}
+            {!data.products.some((p) => p.active && p.stock <= 3) && (
+              <p>All published products are above the restock threshold.</p>
+            )}
+            <p>
+              Confirm availability directly before changing a request to
+              Confirmed. Status updates appear in tracking. This demo doesn’t
+              send emails.
+            </p>
+          </details>
           <div className="tabs">
             {["Requests", "Dogs", "Orders", "Products"].map((t) => (
               <button
