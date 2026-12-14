@@ -1,3 +1,4 @@
+import { MenuButton } from "./MenuButton";
 import React, { useState } from "react";
 import { ArrowUpRight, Heart, Menu, ArrowRight } from "lucide-react";
 import { Logo } from "./Home";
@@ -45,27 +46,29 @@ export function Navigation({ state, links, home }) {
       </header>
       {panel === "menu" && (
         <Dialog title="Menu" close={() => show("")}>
-          <div className="portalLinks">
+          <nav className="colourMenu" aria-label="Pages">
             {links
               .filter(([to]) => to !== "/animal-police")
               .map(([to, label]) => (
-                <a href={to} key={to}>
+                <MenuButton href={to} key={to}>
                   {label}
-                  <ArrowUpRight size={18} />
-                </a>
+                </MenuButton>
               ))}
-            <a href="/saved">
-              Saved dogs <Heart size={18} />
-            </a>
+            <MenuButton href="/saved">Saved dogs</MenuButton>
             {home && (
-              <a href="#visit-clinic" onClick={() => show("")}>
-                Jump to services <ArrowRight size={18} />
-              </a>
+              <MenuButton href="#visit-clinic" onClick={() => show("")}>
+                Jump to services
+              </MenuButton>
             )}
-            <a className="separateCause" href="/animal-police">
-              Animal Police <small>Independent initiative</small>
-            </a>
-          </div>
+            <div className="menuWelfare">
+              <MenuButton
+                href="/animal-police"
+                subtitle="Independent initiative"
+              >
+                Animal Police
+              </MenuButton>
+            </div>
+          </nav>
         </Dialog>
       )}
       {panel === "adopt" && (

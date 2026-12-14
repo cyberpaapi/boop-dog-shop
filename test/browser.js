@@ -165,6 +165,23 @@ try {
   );
   await click(".openMenu");
   await page.waitForSelector("dialog a[href='/contact']");
+  assert.equal(
+    await page.$eval(".colourMenu [aria-current]", (el) =>
+      el.getAttribute("href"),
+    ),
+    "/",
+  );
+  const hues = await page.$$eval(".colourMenu .menuButton", (els) =>
+    els.map((el) => getComputedStyle(el).backgroundColor),
+  );
+  assert.ok(new Set(hues).size >= 8);
+  assert.ok(
+    await page.$eval(
+      ".menuWelfare a",
+      (a) => a.getBoundingClientRect().bottom <= innerHeight,
+    ),
+  );
+
   await click("dialog [aria-label=Close]");
   await click(".requestLink");
   await page.select("dialog select[name=dog]", "ladoo");
@@ -369,6 +386,7 @@ try {
   );
   await page.reload({ waitUntil: "networkidle0" });
   await click('[aria-label="Menu"]');
+  await page.waitForSelector("dialog .colourMenu .menuButton");
   await button("Track order");
   await page.type("dialog input[name=email]", details.email);
   await button("Look up order");

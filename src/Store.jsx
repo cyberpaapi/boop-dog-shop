@@ -1,3 +1,4 @@
+import { MenuButton } from "./MenuButton";
 import { Kits } from "./DogLife";
 import { NextStops } from "./PupScenes";
 import React, { useState, useEffect, useRef } from "react";
@@ -569,23 +570,25 @@ export default function Store() {
           close={() => open()}
         >
           {panel === "Menu" && (
-            <div className="stack menu">
-              <a href="/adopt">Adopt a dog</a>
-              <button onClick={() => shop()}>Shop all</button>
+            <nav className="colourMenu" aria-label="Shop menu">
+              <MenuButton href="/adopt">Adopt a dog</MenuButton>
+              <MenuButton action="All" onClick={() => shop()}>
+                Shop all
+              </MenuButton>
               {categories.map((c) => (
-                <button key={c} onClick={() => shop(c)}>
+                <MenuButton key={c} action={c} onClick={() => shop(c)}>
                   {c}
-                </button>
+                </MenuButton>
               ))}
-              <a href="#antics" onClick={() => open()}>
+              <MenuButton href="#antics" onClick={() => open()}>
                 Caught in the act
-              </a>
+              </MenuButton>
               {["Wishlist", "Our story", "Track order"].map((s) => (
-                <button key={s} onClick={() => open(s)}>
+                <MenuButton key={s} action={s} onClick={() => open(s)}>
                   {s}
-                </button>
+                </MenuButton>
               ))}
-            </div>
+            </nav>
           )}
           {panel === "Our story" && (
             <div className="stack">

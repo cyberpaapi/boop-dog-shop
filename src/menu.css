@@ -1,0 +1,130 @@
+.panel:has(.colourMenu) .panelHead {
+  border: 0;
+  margin: 0;
+  padding-block: clamp(12px, 2dvh, 23px) 10px;
+}
+.panel:has(.colourMenu) .panelHead button {
+  background: var(--white);
+  box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  border-radius: 50%;
+}
+.panel:has(.colourMenu) .panelBody {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.colourMenu,
+.dropdown .options {
+  display: grid;
+  gap: clamp(6px, 1dvh, 10px);
+}
+.colourMenu {
+  --menu-height: clamp(46px, calc(7.15dvh - 6px), 62px);
+}
+.colourMenu:has(.menuWelfare) {
+  --menu-height: clamp(44px, calc(6.9dvh - 9px), 60px);
+  gap: clamp(5px, 0.75dvh, 9px);
+}
+.menuButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  min-height: var(--menu-height, 46px);
+  background: var(--menu-tone);
+  color: var(--color-ink);
+  font-size: clamp(16px, 2.1dvh, 19px);
+  font-weight: 780;
+  line-height: 1.15;
+  gap: 13px;
+  padding: 5px 19px 5px 6px;
+  border-radius: 99px;
+  transition:
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
+}
+.menuButton .menuBadge {
+  border-radius: 50%;
+  width: calc(var(--menu-height, 46px) - 10px);
+  height: calc(var(--menu-height, 46px) - 10px);
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #fff9ee89;
+  transition: transform 0.28s var(--ease-out);
+}
+.menuButton .menuMark {
+  flex: none;
+  margin-left: auto;
+  transition: transform 0.25s var(--ease-out);
+}
+.menuButton[aria-current],
+.menuButton:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+.menuButton small {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+  margin-top: 1px;
+}
+.menuWelfare {
+  margin-top: 4px;
+  padding-top: clamp(10px, 1.6dvh, 16px);
+  border-top: 1px dashed #141c3555;
+}
+.dropdown .options {
+  min-width: 226px;
+  border: 0;
+  border-radius: 30px;
+  gap: 7px;
+  padding: 10px;
+  box-shadow: 0 14px 32px #141c352b;
+  max-height: calc(100dvh - 110px);
+  overflow: auto;
+}
+.dropdown .options .menuButton {
+  font-size: 16px;
+}
+@media (hover: hover) {
+  .menuButton:hover,
+  .dropdown .options .menuButton:hover {
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+    text-decoration: none;
+  }
+  .menuButton:hover .menuBadge {
+    transform: rotate(-11deg) scale(1.05);
+  }
+  .menuButton:hover .menuMark {
+    transform: translate(2px, -2px);
+  }
+}
+@media (max-width: 390px) {
+  .menuButton {
+    gap: 10px;
+    padding-right: 14px;
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .colourMenu .menuButton {
+    animation: welcomeLink 0.3s var(--ease-out) backwards;
+  }
+  .colourMenu .menuButton:nth-child(n + 4) {
+    animation-delay: 0.05s;
+  }
+  .colourMenu .menuButton:nth-child(n + 8),
+  .colourMenu .menuWelfare .menuButton {
+    animation-delay: 0.1s;
+  }
+  @keyframes welcomeLink {
+    from {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+  }
+  .paused .colourMenu .menuButton {
+    animation: none;
+  }
+}

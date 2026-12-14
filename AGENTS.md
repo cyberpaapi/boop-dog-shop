@@ -17,6 +17,7 @@ Preserve the established storefront on maintenance tasks. Aryan requests Hallmar
 | `src/main.jsx` | Route split between the adoption site, shop and staff panel |
 | `src/Site.jsx`, `src/site.css` | Navigation, responsive artwork, animation, adoption home, service pages and Animal Police |
 | `src/Chapters.jsx`, `src/chapters.css` | Scroll scenes, adoption introduction, energy-based suggestions, individual service portraits, in-stock products and shared logo styles |
+| `src/MenuButton.jsx`, `src/menu.css` | Colour, portrait and icon choices shared by page navigation and the shop menus. Map new routes by path. Preserve current-page and focus indicators. |
 | `src/PortalNav.jsx` | Full menu, direct adoption entry and contact enquiries |
 | `src/Adoption.jsx` | Directory, profiles, saved dogs, applications and request lookup |
 | `src/PupScenes.jsx`, `src/DogLife.jsx`, `src/scenes.css` | Service planners, photo sheets, adoption filters, comparison, kit suggestions, checklists and contact topic selection. |

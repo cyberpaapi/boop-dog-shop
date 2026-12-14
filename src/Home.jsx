@@ -1,3 +1,4 @@
+import { MenuButton } from "./MenuButton";
 import React, { useState, useRef } from "react";
 import {
   Truck,
@@ -52,7 +53,8 @@ export function Header({ open, count, saved = 0, shop }) {
               {menu && (
                 <div className="options">
                   {["All", ...categories].map((c) => (
-                    <button
+                    <MenuButton
+                      action={c}
                       key={c}
                       onClick={() => {
                         set(false);
@@ -60,7 +62,7 @@ export function Header({ open, count, saved = 0, shop }) {
                       }}
                     >
                       {c === "All" ? "Shop all" : c}
-                    </button>
+                    </MenuButton>
                   ))}
                 </div>
               )}

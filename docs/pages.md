@@ -60,7 +60,7 @@ The dog directory, saved list, adoption guide and profiles also accept applicati
 10. **Merchandise.** Four familiar moments pair a dog with an item. Tap a portrait to see the current product and price in the shop. The selection draws from published, in-stock products.
 11. **Contact us.** The page settles into a quiet form entry point. Messages appear in the staff panel under Requests → Contact. The demo does not send email.
 
-The three-line menu provides direct links to each page. **Apply to adopt** (shortened to **Adopt** on phones) opens a dog selector and application without a required introduction. Animal Police remains outside the commercial sequence.
+Open the three-line menu for colour-coded page buttons. A paw and a dark outline mark the current page. The shop uses the same style for its collections. **Apply to adopt** (shortened to **Adopt** on phones) opens a dog selector and application without a required introduction. Animal Police remains outside the commercial sequence.
 
 ## Walk through a request
 

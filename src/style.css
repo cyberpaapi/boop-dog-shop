@@ -140,14 +140,6 @@ footer button:hover,
   position: absolute;
   top: 100%;
   background: var(--color-paper);
-  border: 2px solid;
-  border-radius: var(--space-md);
-  padding: var(--space-sm) var(--space-lg);
-  display: grid;
-  min-width: 172px;
-}
-.options button {
-  justify-content: start;
 }
 .tools {
   gap: var(--space-xs);
@@ -757,18 +749,6 @@ fieldset {
 }
 .stack .row > strong {
   flex-shrink: 0;
-}
-.menu {
-  gap: 0;
-}
-.menu > * {
-  justify-content: start;
-  display: flex;
-  align-items: center;
-  min-height: 56px;
-  font-size: var(--text-lg);
-  font-weight: 700;
-  border-bottom: 1px solid var(--color-rule);
 }
 .cartLine {
   border-bottom: 1px solid var(--color-rule);

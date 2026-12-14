@@ -415,25 +415,6 @@ footer .logo.brand {
 .portalNav .requestLink span:nth-child(2) {
   display: none;
 }
-.portalLinks a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 50px;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: 650;
-}
-.portalLinks a:hover {
-  text-decoration: underline;
-}
-.portalLinks svg {
-  width: 18px;
-}
-.portalLinks .separateCause {
-  font-size: 16px;
-  margin: 12px 0 0;
-}
 .journey footer,
 .portal:has(.contact) footer {
   background: #ffe2d3;
